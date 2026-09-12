@@ -90,7 +90,11 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 
 function load(): Env {
-  const parsed = schema.safeParse(process.env);
+  // Hosting dashboards (Vercel, Railway) often create variables with empty values from
+  // .env.example. Treat "" as unset so defaults and `.optional()` behave as documented.
+  const raw: Record<string, string> = {};
+  for (const [k, v] of Object.entries(process.env)) if (v !== undefined && v !== "") raw[k] = v;
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment configuration:\n${issues}\nSee docs/ENVIRONMENT.md`);
