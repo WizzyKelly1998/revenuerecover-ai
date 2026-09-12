@@ -10,7 +10,8 @@ is evaluated in a client bundle.
 | `APP_URL` | yes | all | Public origin, e.g. `https://app.example.com`. Drives cookie `Secure`, CSRF origin checks, email links |
 | `APP_NAME` | no | all | Display name (default "RevenueRecover AI") |
 | `DATABASE_URL` | yes | all | `postgres://…` (production) or `pglite://<dir>` / `pglite://memory` (dev/test). PGlite is rejected in production |
-| `DATABASE_SSL` | no | prod | `true` for managed Postgres requiring SSL |
+| `DATABASE_SSL` | no | prod | `true` for managed Postgres requiring SSL (node-postgres driver) |
+| `DATABASE_DRIVER` | no | all | `auto` (default: Neon serverless driver for `*.neon.tech` hosts, node-postgres otherwise), `pg`, or `neon`. The Neon driver talks WebSocket over 443, which suits Vercel and networks that block port 5432 |
 | `SESSION_SECRET` | yes | all | ≥32 chars. HMAC for signed values |
 | `APP_ENCRYPTION_KEY` | yes | all | ≥32 chars. AES-256-GCM key (derived via SHA-256) for MFA secrets and integration secrets. Do not rotate casually |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | all | Enables "Continue with Google". Redirect URI is `<APP_URL>/api/auth/google/callback`. `docs/GOOGLE_AUTH.md` |

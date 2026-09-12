@@ -10,6 +10,9 @@ import { env } from "@/lib/env";
  * PGlite (Postgres-in-WASM) so the whole product runs with zero infrastructure.
  *
  *   DATABASE_URL=postgres://user:pass@host:5432/db   → node-postgres pool
+ *   DATABASE_URL=postgres://…neon.tech/db            → Neon serverless driver (WebSocket over 443;
+ *                                                      works on Vercel and behind firewalls that
+ *                                                      block 5432). Force with DATABASE_DRIVER=neon|pg.
  *   DATABASE_URL=pglite://.data/pglite               → PGlite persisted to that directory
  *   DATABASE_URL=pglite://memory                     → PGlite in-memory (tests)
  *
@@ -22,6 +25,7 @@ export type DbOrTx = Db | Tx;
 
 type Driver =
   | { kind: "pg"; db: Db; close: () => Promise<void> }
+  | { kind: "neon"; db: Db; close: () => Promise<void> }
   | { kind: "pglite"; db: Db; close: () => Promise<void> };
 
 // The promise lives on globalThis: Next.js compiles instrumentation, route handlers and server
@@ -64,6 +68,17 @@ async function createDriver(): Promise<Driver> {
     return { kind: "pglite", db, close: () => client.close() };
   }
 
+  const driverPref = env().DATABASE_DRIVER;
+  const useNeon = driverPref === "neon" || (driverPref === "auto" && /\.neon\.tech(:\d+)?\//.test(url));
+  if (useNeon) {
+    const { Pool } = await import("@neondatabase/serverless");
+    const { drizzle } = await import("drizzle-orm/neon-serverless");
+    // Uses the global WebSocket (Node ≥ 22, which this project requires).
+    const pool = new Pool({ connectionString: url, max: 10 });
+    const db = drizzle(pool, { schema }) as unknown as Db;
+    return { kind: "neon", db, close: () => pool.end() };
+  }
+
   const { Pool } = await import("pg");
   const { drizzle } = await import("drizzle-orm/node-postgres");
   const pool = new Pool({
@@ -102,6 +117,10 @@ export async function runMigrations(migrationsFolder = resolveMigrationsFolder()
   const driver = await getDriver();
   if (driver.kind === "pglite") {
     const { migrate } = await import("drizzle-orm/pglite/migrator");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await migrate(driver.db as any, { migrationsFolder });
+  } else if (driver.kind === "neon") {
+    const { migrate } = await import("drizzle-orm/neon-serverless/migrator");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await migrate(driver.db as any, { migrationsFolder });
   } else {

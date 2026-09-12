@@ -26,6 +26,8 @@ const schema = z.object({
   // Database. `postgres://` or `postgresql://` → node-postgres. `pglite://<dir>` or `pglite://memory` → PGlite.
   DATABASE_URL: z.string().min(1).default("pglite://.data/pglite"),
   DATABASE_SSL: bool,
+  // auto → Neon serverless driver for *.neon.tech hosts, node-postgres otherwise.
+  DATABASE_DRIVER: z.enum(["auto", "pg", "neon"]).default("auto"),
 
   // Optional Redis for rate limiting / caching. Absent → in-memory.
   REDIS_URL: z.string().optional(),
