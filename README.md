@@ -24,7 +24,7 @@ Requirements: Node.js 20.9+ (tested on 24), npm.
 
 ```bash
 npm install
-cp .env.example .env        # defaults use PGlite + simulated SMS/AI + console email
+cp env.example .env        # defaults use PGlite + simulated SMS/AI + console email
 npm run db:seed             # creates owner@example.com / DevPassword123 (+ demo workspace) and admin@example.com / AdminPassword123
 npm run dev                 # http://localhost:3000  (job worker runs embedded in dev)
 ```

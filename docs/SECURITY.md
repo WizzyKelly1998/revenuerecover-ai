@@ -117,7 +117,7 @@ limitation for multi-instance deployments without Redis).
 ### 2.9 Secrets
 - All secrets come from environment variables validated in `src/lib/env.ts` (server-only
   module; importing it in a client component fails the build).
-- `.env*` in `.gitignore`; `.env.example` has placeholders only.
+- `.env*` in `.gitignore`; `env.example` has placeholders only.
 - `npm run secrets:scan` greps the tree for key-shaped strings (AKIA…, sk_live_…, SK…, etc.).
 - Per-tenant secrets (integration API keys) encrypted with AES-256-GCM using `APP_ENCRYPTION_KEY`;
   only the last 4 characters are ever returned to the UI.

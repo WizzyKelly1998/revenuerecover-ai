@@ -14,7 +14,7 @@ const PATTERNS: Array<[string, RegExp]> = [
   ["Generic secret assignment", /(SECRET|TOKEN|PASSWORD|API_KEY)\s*=\s*["'][^"'\s]{16,}["']/],
 ];
 const SKIP_DIRS = new Set(["node_modules", ".next", ".git", ".data", "drizzle", "coverage", "playwright-report", "test-results"]);
-const SKIP_FILES = new Set([".env.example", "scan-secrets.ts", "package-lock.json"]);
+const SKIP_FILES = new Set(["env.example", "scan-secrets.ts", "package-lock.json"]);
 
 let hits = 0;
 function walk(dir: string) {

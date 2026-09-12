@@ -26,7 +26,7 @@ over HTTPS on a stable public domain.
    Rotating `APP_ENCRYPTION_KEY` invalidates stored MFA secrets and integration secrets, so treat it
    as permanent.
 4. **Providers** — follow `docs/TWILIO.md`, `docs/STRIPE.md`, `docs/AI.md`, `docs/EMAIL.md`.
-5. Fill every "REQUIRED" variable from `.env.example` into your host's secret store.
+5. Fill every "REQUIRED" variable from `env.example` into your host's secret store.
 
 ## 2. Option A — Vercel (web) + a worker host
 

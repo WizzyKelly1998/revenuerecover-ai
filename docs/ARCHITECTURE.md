@@ -101,7 +101,7 @@ revenuerecover-ai/
 │   ├── worker/              Worker entrypoint + job handlers + scheduler
 │   └── tests/               Vitest suites (unit, integration, security, e2e-journey)
 ├── e2e/                     Playwright specs
-├── .env.example
+├── env.example
 └── Dockerfile, docker-compose.yml
 ```
 

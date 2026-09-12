@@ -39,7 +39,7 @@ is evaluated in a client bundle.
 
 ## Secrets hygiene
 
-- `.env`, `.env.*` are git-ignored; only `.env.example` is committed.
+- `.env`, `.env.*` are git-ignored; only `env.example` is committed.
 - `npm run secrets:scan` fails CI if a credential-shaped string appears in the tree.
 - If a secret ever leaks: rotate it at the provider (Twilio auth token → regenerate; Stripe key →
   roll; Anthropic key → delete/create; Resend key → delete/create), update the environment, redeploy.

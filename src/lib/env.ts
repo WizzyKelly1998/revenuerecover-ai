@@ -10,7 +10,7 @@ if (typeof window !== "undefined") {
  * use a runtime window guard instead of the `server-only` package (which throws outside a
  * React Server environment).
  *
- * Every variable is documented in docs/ENVIRONMENT.md and .env.example.
+ * Every variable is documented in docs/ENVIRONMENT.md and env.example.
  */
 
 const bool = z
@@ -91,7 +91,7 @@ export type Env = z.infer<typeof schema>;
 
 function load(): Env {
   // Hosting dashboards (Vercel, Railway) often create variables with empty values from
-  // .env.example. Treat "" as unset so defaults and `.optional()` behave as documented.
+  // env.example. Treat "" as unset so defaults and `.optional()` behave as documented.
   const raw: Record<string, string> = {};
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined && v !== "") raw[k] = v;
   const parsed = schema.safeParse(raw);
