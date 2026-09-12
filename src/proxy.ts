@@ -48,10 +48,14 @@ export function proxy(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  const csp = buildCsp(nonce, isDev);
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
+  // Next.js reads the CSP from the *request* headers to stamp the nonce onto every script tag it
+  // emits (framework chunks + inline RSC payload). Without this the strict policy blocks the app.
+  requestHeaders.set("Content-Security-Policy", csp);
   const res = NextResponse.next({ request: { headers: requestHeaders } });
-  res.headers.set("Content-Security-Policy", buildCsp(nonce, isDev));
+  res.headers.set("Content-Security-Policy", csp);
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("X-Frame-Options", "DENY");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
