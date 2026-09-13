@@ -99,7 +99,7 @@ export function AdminOverview() {
     <div className="mx-auto max-w-[1280px]">
       <PageHeader title="Platform overview" description="Live health of the whole deployment." actions={<Button variant="secondary" size="sm" onClick={refetch}><RefreshCw className="h-3.5 w-3.5" /> Refresh</Button>} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Businesses" value={formatNumber(d.businesses.total)} hint={`${d.businesses.newLast30d} new · ${d.businesses.demo} demo`} />
+        <Stat label="Real businesses" value={formatNumber(d.businesses.total)} hint={`${d.businesses.newLast30d} new in 30d · ${d.businesses.demo} demo workspace${d.businesses.demo === 1 ? "" : "s"} (not counted)`} />
         <Stat label="Active subscriptions" value={formatNumber(d.subscriptions.active)} hint={`${d.subscriptions.trialing} trialing · ${d.subscriptions.churned} churned`} tone="signal" />
         <Stat label="MRR" value={formatMoney(d.subscriptions.mrrCents)} hint={`ARR ${formatMoney(d.subscriptions.arrCents)}`} tone="signal" />
         <Stat label="Users" value={formatNumber(d.users.total)} hint={`${d.users.activeLast24h} active in 24h`} />
