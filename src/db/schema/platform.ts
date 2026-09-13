@@ -111,9 +111,14 @@ export const adminRole = pgEnum("admin_role", ["SUPER_ADMIN", "SUPPORT", "READ_O
 export const adminUsers = pgTable("admin_users", {
   id: id(),
   email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  // NULL while an invitation is pending (the invitee sets a password when accepting).
+  passwordHash: text("password_hash"),
   name: text("name").notNull(),
   role: adminRole("role").default("SUPPORT").notNull(),
+  // Invitation flow: sha256(token) + expiry; cleared on accept.
+  inviteTokenHash: text("invite_token_hash"),
+  inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }),
+  invitedByAdminId: uuid("invited_by_admin_id"),
   // MFA is mandatory; login cannot complete until confirmed.
   mfaEncryptedSecret: text("mfa_encrypted_secret"),
   mfaConfirmedAt: timestamp("mfa_confirmed_at", { withTimezone: true }),

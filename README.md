@@ -51,7 +51,7 @@ first sign-in — scan the QR code with any authenticator app).
 | `npm run db:generate` | Generate a SQL migration from schema changes (`drizzle/`) |
 | `npm run db:migrate` | Apply migrations to `DATABASE_URL` |
 | `npm run db:seed` | Development seed (refuses to run in production) |
-| `npm run admin:create -- <email> <password> [name] [role]` | Create a platform administrator |
+| `npm run admin:create -- <email> <password> [name] [role]` | Create the first platform administrator (further admins are invited from `/ops/team`) |
 | `npm run test` | Vitest: unit, integration, security (tenant isolation, authz, webhooks, billing) |
 | `npm run test:e2e` | Playwright browser journey (`e2e/`) |
 | `npm run typecheck` / `npm run lint` | TypeScript strict / ESLint |
@@ -85,7 +85,7 @@ logic, tenant-scoped), `src/lib` (auth, tenancy, jobs, automation engine, AI age
 | Frontend / backend / database | ✅ Next.js app + REST API + Drizzle/Postgres, migrations in `drizzle/` |
 | Authentication | ✅ argon2id, DB sessions, email verification, reset, lockout, TOTP MFA, CSRF, session revocation, Google sign-in (OIDC + PKCE) |
 | Authorization & multi-tenancy | ✅ RBAC (OWNER/ADMIN/MANAGER/EMPLOYEE), tenant from session only, automated cross-tenant tests |
-| Admin console | ✅ Separate realm, mandatory MFA, append-only audit log, metrics, jobs/webhooks/flags/settings |
+| Admin console | ✅ Separate realm, mandatory MFA, owner/support/read-only roles with invitations from `/ops/team`, append-only audit log, metrics, jobs/webhooks/flags/settings |
 | Billing | ✅ Stripe Checkout + Portal + verified webhooks + plan limits (requires your Stripe keys) |
 | Phone / SMS | ✅ Twilio adapter with signature verification, opt-out enforcement, idempotent webhooks (requires your Twilio account) |
 | Email | ✅ Resend / SMTP / console adapters, templates |

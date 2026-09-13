@@ -9,6 +9,9 @@ import { AppError, badRequest, forbidden, notFound, unauthorized } from "@/lib/e
 import { queueStats, retryDeadJob } from "@/lib/jobs/queue";
 import { rateLimit, RULES } from "@/lib/rate-limit";
 import { logger } from "@/lib/observability/logger";
+import { randomToken, sha256 } from "@/lib/crypto";
+import { sendEmailInBackground } from "@/lib/providers/email";
+import { adminInviteEmail } from "@/lib/providers/email/templates";
 
 // ---------------------------------------------------------------------------------------------
 // Audit (append-only)
@@ -41,7 +44,8 @@ export async function adminLogin(input: { email: string; password: string }, met
     throw generic;
   }
   if (admin.lockedUntil && admin.lockedUntil > new Date()) throw new AppError("RATE_LIMITED", "Account temporarily locked.");
-  if (!(await verifyPassword(admin.passwordHash, input.password))) {
+  // A pending invitation has no password yet; fail exactly like a wrong password.
+  if (!admin.passwordHash || !(await verifyPassword(admin.passwordHash, input.password))) {
     const failed = admin.failedLoginCount + 1;
     await db.update(schema.adminUsers).set({ failedLoginCount: failed, lockedUntil: failed >= 5 ? new Date(Date.now() + 30 * 60_000) : null }).where(eq(schema.adminUsers.id, admin.id));
     await adminAudit({ adminId: admin.id, email, ipAddress: meta.ip }, "admin.login_failed", { result: "failure" });
@@ -97,6 +101,121 @@ export async function createAdminUser(input: { email: string; password: string; 
   const db = await getDb();
   const [row] = await db.insert(schema.adminUsers).values({ email: input.email.trim().toLowerCase(), passwordHash: await hashPassword(input.password), name: input.name, role: input.role }).returning({ id: schema.adminUsers.id, email: schema.adminUsers.email });
   return row;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admin team: invitations, roles, deactivation, MFA reset (SUPER_ADMIN only)
+// ---------------------------------------------------------------------------------------------
+
+const INVITE_TTL_MS = 72 * 60 * 60 * 1000;
+
+export function roleLabel(role: AdminContext["role"]): string {
+  return role === "SUPER_ADMIN" ? "Owner" : role === "SUPPORT" ? "Support" : "Read only";
+}
+
+export async function adminListAdmins() {
+  const db = await getDb();
+  const rows = await db.query.adminUsers.findMany({ orderBy: [desc(schema.adminUsers.createdAt)] });
+  const now = Date.now();
+  return rows.map((a) => ({
+    id: a.id,
+    email: a.email,
+    name: a.name,
+    role: a.role,
+    active: a.active,
+    mfaEnrolled: Boolean(a.mfaConfirmedAt),
+    lastLoginAt: a.lastLoginAt,
+    createdAt: a.createdAt,
+    status: !a.active ? "deactivated" : !a.passwordHash ? (a.inviteExpiresAt && a.inviteExpiresAt.getTime() > now ? "invited" : "invite_expired") : a.mfaConfirmedAt ? "active" : "mfa_pending",
+  }));
+}
+
+async function assertAnotherActiveOwner(excludingId: string) {
+  const db = await getDb();
+  const [{ n }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.adminUsers)
+    .where(and(eq(schema.adminUsers.role, "SUPER_ADMIN"), eq(schema.adminUsers.active, true), sql`${schema.adminUsers.id} <> ${excludingId}`, sql`${schema.adminUsers.passwordHash} is not null`));
+  if (n === 0) throw badRequest("There must always be at least one other active owner (super admin).");
+}
+
+/** Invite a staff member. Returns the accept URL so it can be shared directly when email is not configured. */
+export async function adminInvite(admin: AdminContext, input: { email: string; name: string; role: AdminContext["role"] }): Promise<{ id: string; email: string; inviteUrl: string; expiresAt: Date }> {
+  requireAdminRole(admin, ["SUPER_ADMIN"]);
+  const email = input.email.trim().toLowerCase();
+  const db = await getDb();
+  const existing = await db.query.adminUsers.findFirst({ where: eq(schema.adminUsers.email, email) });
+  if (existing?.passwordHash) throw badRequest("That person already has an admin account.");
+  const raw = randomToken(32);
+  const expiresAt = new Date(Date.now() + INVITE_TTL_MS);
+  const values = { email, name: input.name.trim(), role: input.role, passwordHash: null, active: true, inviteTokenHash: sha256(raw), inviteExpiresAt: expiresAt, invitedByAdminId: admin.adminId, updatedAt: new Date() };
+  const [row] = existing
+    ? await db.update(schema.adminUsers).set(values).where(eq(schema.adminUsers.id, existing.id)).returning({ id: schema.adminUsers.id })
+    : await db.insert(schema.adminUsers).values(values).returning({ id: schema.adminUsers.id });
+  const inviteUrl = `${env().APP_URL}/ops/accept-invite?token=${raw}`;
+  sendEmailInBackground(adminInviteEmail(email, input.name.trim(), admin.name, roleLabel(input.role), inviteUrl));
+  await adminAudit(admin, existing ? "admin.invite_resent" : "admin.invited", { targetType: "admin_user", targetId: row.id, metadata: { email, role: input.role } });
+  return { id: row.id, email, inviteUrl, expiresAt };
+}
+
+export async function adminResendInvite(admin: AdminContext, id: string) {
+  requireAdminRole(admin, ["SUPER_ADMIN"]);
+  const db = await getDb();
+  const row = await db.query.adminUsers.findFirst({ where: eq(schema.adminUsers.id, id) });
+  if (!row) throw notFound();
+  if (row.passwordHash) throw badRequest("This admin has already accepted their invitation.");
+  return adminInvite(admin, { email: row.email, name: row.name, role: row.role });
+}
+
+/** Public: the invitee chooses a password. MFA enrolment happens on their first sign-in. */
+export async function adminAcceptInvite(rawToken: string, password: string, meta: { ip: string | null }): Promise<{ email: string }> {
+  const weak = validatePasswordStrength(password);
+  if (weak) throw badRequest(weak);
+  const db = await getDb();
+  const now = new Date();
+  const row = await db.query.adminUsers.findFirst({ where: and(eq(schema.adminUsers.inviteTokenHash, sha256(rawToken)), eq(schema.adminUsers.active, true)) });
+  if (!row || !row.inviteExpiresAt || row.inviteExpiresAt < now) throw badRequest("This invitation is invalid or has expired. Ask the owner to send a new one.");
+  await db.update(schema.adminUsers).set({ passwordHash: await hashPassword(password), inviteTokenHash: null, inviteExpiresAt: null, updatedAt: now }).where(eq(schema.adminUsers.id, row.id));
+  await adminAudit({ adminId: row.id, email: row.email, ipAddress: meta.ip }, "admin.invite_accepted", { targetType: "admin_user", targetId: row.id });
+  return { email: row.email };
+}
+
+export async function adminUpdateAdmin(admin: AdminContext, id: string, input: { role?: AdminContext["role"]; active?: boolean }) {
+  requireAdminRole(admin, ["SUPER_ADMIN"]);
+  const db = await getDb();
+  const row = await db.query.adminUsers.findFirst({ where: eq(schema.adminUsers.id, id) });
+  if (!row) throw notFound();
+  const demoting = input.role !== undefined && input.role !== "SUPER_ADMIN" && row.role === "SUPER_ADMIN";
+  const deactivating = input.active === false && row.active;
+  if (row.id === admin.adminId && (demoting || deactivating)) throw badRequest("You cannot demote or deactivate your own account. Ask another owner.");
+  if (row.role === "SUPER_ADMIN" && (demoting || deactivating)) await assertAnotherActiveOwner(row.id);
+  await db
+    .update(schema.adminUsers)
+    .set({ ...(input.role !== undefined ? { role: input.role } : {}), ...(input.active !== undefined ? { active: input.active } : {}), updatedAt: new Date() })
+    .where(eq(schema.adminUsers.id, id));
+  if (input.active === false) await db.update(schema.adminSessions).set({ revokedAt: new Date() }).where(and(eq(schema.adminSessions.adminUserId, id), isNull(schema.adminSessions.revokedAt)));
+  await adminAudit(admin, "admin.admin_updated", { targetType: "admin_user", targetId: id, metadata: input });
+}
+
+/** Lost phone: clears MFA so the person re-enrols on next sign-in. Their sessions are revoked. */
+export async function adminResetMfa(admin: AdminContext, id: string) {
+  requireAdminRole(admin, ["SUPER_ADMIN"]);
+  const db = await getDb();
+  const row = await db.query.adminUsers.findFirst({ where: eq(schema.adminUsers.id, id), columns: { id: true } });
+  if (!row) throw notFound();
+  await db.update(schema.adminUsers).set({ mfaEncryptedSecret: null, mfaConfirmedAt: null, mfaRecoveryCodeHashes: [], updatedAt: new Date() }).where(eq(schema.adminUsers.id, id));
+  await db.update(schema.adminSessions).set({ revokedAt: new Date() }).where(and(eq(schema.adminSessions.adminUserId, id), isNull(schema.adminSessions.revokedAt)));
+  await adminAudit(admin, "admin.mfa_reset", { targetType: "admin_user", targetId: id });
+}
+
+/** Support action for the pre-email phase and for stuck customers: mark a customer's email verified. */
+export async function adminVerifyUserEmail(admin: AdminContext, userId: string) {
+  requireAdminRole(admin, ["SUPER_ADMIN", "SUPPORT"]);
+  const db = await getDb();
+  const now = new Date();
+  const [row] = await db.update(schema.users).set({ emailVerifiedAt: now, updatedAt: now }).where(and(eq(schema.users.id, userId), isNull(schema.users.emailVerifiedAt))).returning({ id: schema.users.id });
+  await adminAudit(admin, "admin.user_email_verified", { targetType: "user", targetId: userId, metadata: { changed: Boolean(row) } });
+  return { changed: Boolean(row) };
 }
 
 // ---------------------------------------------------------------------------------------------

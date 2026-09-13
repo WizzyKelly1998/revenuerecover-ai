@@ -15,6 +15,13 @@
       "when": 1789226461730,
       "tag": "0001_google_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789308739534,
+      "tag": "0002_admin_invites",
+      "breakpoints": true
     }
   ]
 }

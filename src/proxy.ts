@@ -42,7 +42,7 @@ export function proxy(req: NextRequest) {
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
-  if (pathname.startsWith("/ops") && pathname !== "/ops/login" && !req.cookies.get(ADMIN_COOKIE)) {
+  if (pathname.startsWith("/ops") && pathname !== "/ops/login" && pathname !== "/ops/accept-invite" && !req.cookies.get(ADMIN_COOKIE)) {
     const url = req.nextUrl.clone();
     url.pathname = "/ops/login";
     return NextResponse.redirect(url);

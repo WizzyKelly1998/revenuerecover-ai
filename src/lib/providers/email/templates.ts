@@ -105,6 +105,21 @@ export function invitationEmail(to: string, inviterName: string, orgName: string
   };
 }
 
+export function adminInviteEmail(to: string, name: string, inviterName: string, role: string, url: string): OutboundEmail {
+  const app = env().APP_NAME;
+  return {
+    to,
+    subject: `You have been invited to the ${app} admin console`,
+    html: layout({
+      title: "Admin console invitation",
+      bodyHtml: `<p>Hi ${esc(name)},</p><p>${esc(inviterName)} invited you to the ${esc(app)} platform admin console as <strong>${esc(role)}</strong>. Choose a password using the button below (the link works for 72 hours). You will set up two-factor authentication on your first sign-in.</p>`,
+      cta: { label: "Accept invitation", url },
+      footerNote: "If you were not expecting this, ignore this email; the invitation expires on its own.",
+    }),
+    text: `Hi ${name},\n\n${inviterName} invited you to the ${app} admin console as ${role}. Accept and choose a password here (valid 72 hours):\n${url}\n\nYou will set up two-factor authentication on first sign-in.`,
+  };
+}
+
 export function notificationEmail(to: string, title: string, body: string, href?: string): OutboundEmail {
   return {
     to,

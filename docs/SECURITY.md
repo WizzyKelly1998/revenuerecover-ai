@@ -136,6 +136,11 @@ metadata (never secrets or message bodies).
 - `/ops/*` UI and `/api/admin/*` routes use `admin_sessions` + `rr_admin_session` cookie,
   separate from customer auth. Customer cookies are ignored there and vice versa.
 - MFA mandatory (enforced at login; no MFA → cannot complete login).
+- Roles: SUPER_ADMIN (owner), SUPPORT, READ_ONLY. Owners invite staff from `/ops/team`: the invitee
+  gets a 72-hour single-use link (token stored hashed) to choose a password, then enrols MFA on first
+  sign-in. Owners can change roles, deactivate (sessions revoked immediately) and reset a lost
+  authenticator. An owner cannot demote/deactivate themselves, and the last active owner cannot be
+  removed. Every one of these actions is in the append-only admin audit log.
 - `ADMIN_IP_ALLOWLIST` optional CIDR list.
 - Every mutation writes `admin_audit_logs`.
 - Admin UI never shows raw secrets; provider keys show "configured / not configured".

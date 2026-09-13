@@ -45,6 +45,15 @@ expiry (60 min), maintenance (60 min), retention purge (24 h). Keep at least one
 | PGlite `Aborted()` locally | Two processes opened the same directory, or a stale lock | Stop all processes, delete `.data/pglite`, re-seed |
 | 429 on login | Lockout / rate limit | Wait 15 minutes, or an admin can unlock the user at `/ops/users` |
 
+## Staff access
+
+- Owners (SUPER_ADMIN) invite staff at `/ops/team`. Until email is configured, the invite dialog
+  shows the accept link so you can send it yourself. Roles: Owner / Support / Read only.
+- Lost authenticator: an owner uses **Reset 2FA** on the person's row; they re-enrol on next sign-in.
+- Departing staff: **Deactivate** signs them out immediately and blocks sign-in; reactivate later if
+  needed. The last active owner can never be removed.
+- Customers stuck on email verification (e.g. before Resend is configured): **Users → Verify email**.
+
 ## Data retention & deletion
 
 - Per-business retention (default 365 days) purges old messages/conversations nightly.

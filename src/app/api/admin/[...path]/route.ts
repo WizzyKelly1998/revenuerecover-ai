@@ -5,13 +5,16 @@ import type { RouteParams } from "@/lib/api/handler";
 import { ADMIN_SESSION_COOKIE, clearAdminCookie, revokeAdminSession, setAdminCookie } from "@/lib/auth/admin-session";
 import { ensureCsrfCookie } from "@/lib/auth/csrf";
 import * as admin from "@/services/admin.service";
+import { AppError } from "@/lib/errors";
+import { rateLimit, RULES } from "@/lib/rate-limit";
 
 /**
  * Platform admin API. All routes live under /api/admin/* and use the admin realm only.
  *
  *   POST login | mfa | logout
  *   GET  me | overview | organizations | organizations/:id | users | jobs | webhooks | audit | security | flags | settings | ai-usage | support
- *   POST organizations/:id/subscription | organizations/:id/suspend | users/:id/unlock | users/:id/revoke-sessions | jobs/:id/retry | flags/:key | settings/:key | support/:key/resolve
+ *   POST organizations/:id/subscription | organizations/:id/suspend | users/:id/unlock | users/:id/verify-email | users/:id/revoke-sessions | jobs/:id/retry | flags/:key | settings/:key | support/:key/resolve
+ *   GET  admins · POST admins | admins/:id | admins/:id/resend-invite | admins/:id/reset-mfa (SUPER_ADMIN) · POST invite/accept (public, token)
  */
 type H = (req: NextRequest, params: Record<string, string>) => Promise<Response>;
 
@@ -59,6 +62,23 @@ route("GET", "users", withAdminApi({}, async ({ req }) => admin.adminListUsers(p
 route("POST", "users/:id/unlock", withAdminApi({}, async ({ admin: a, params }) => {
   await admin.adminUnlockUser(a!, params.id);
   return { ok: true };
+}));
+route("POST", "users/:id/verify-email", withAdminApi({}, async ({ admin: a, params }) => admin.adminVerifyUserEmail(a!, params.id)));
+route("GET", "admins", withAdminApi({ roles: ["SUPER_ADMIN"] }, async () => admin.adminListAdmins()));
+route("POST", "admins", withAdminApi({ roles: ["SUPER_ADMIN"], body: z.object({ email: z.string().email(), name: z.string().trim().min(1).max(80), role: z.enum(["SUPER_ADMIN", "SUPPORT", "READ_ONLY"]) }) }, async ({ admin: a, body }) => admin.adminInvite(a!, body)));
+route("POST", "admins/:id", withAdminApi({ roles: ["SUPER_ADMIN"], body: z.object({ role: z.enum(["SUPER_ADMIN", "SUPPORT", "READ_ONLY"]).optional(), active: z.boolean().optional() }) }, async ({ admin: a, params, body }) => {
+  await admin.adminUpdateAdmin(a!, params.id, body);
+  return { ok: true };
+}));
+route("POST", "admins/:id/resend-invite", withAdminApi({ roles: ["SUPER_ADMIN"] }, async ({ admin: a, params }) => admin.adminResendInvite(a!, params.id)));
+route("POST", "admins/:id/reset-mfa", withAdminApi({ roles: ["SUPER_ADMIN"] }, async ({ admin: a, params }) => {
+  await admin.adminResetMfa(a!, params.id);
+  return { ok: true };
+}));
+route("POST", "invite/accept", withAdminApi({ auth: "none", body: z.object({ token: z.string().min(20), password: z.string().min(10).max(256) }) }, async ({ body, ip }) => {
+  const rl = await rateLimit(`admin-invite:${ip ?? "unknown"}`, RULES.adminLogin);
+  if (!rl.allowed) throw new AppError("RATE_LIMITED", "Too many attempts. Wait 15 minutes.");
+  return admin.adminAcceptInvite(body.token, body.password, { ip });
 }));
 route("POST", "users/:id/revoke-sessions", withAdminApi({}, async ({ admin: a, params }) => ({ revoked: await admin.adminRevokeUserSessions(a!, params.id) })));
 route("GET", "jobs", withAdminApi({}, async () => admin.adminListFailedJobs()));
