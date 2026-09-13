@@ -251,12 +251,34 @@ export function AdminWebhooks() {
   );
 }
 
-export function AdminSimpleList({ title, description, path, columns }: { title: string; description: string; path: string; columns: Array<{ key: string; label: string; render?: (v: unknown, row: Record<string, unknown>) => React.ReactNode }> }) {
+type SimpleFormat = "text" | "datetime" | "json" | "severity";
+
+function formatCell(v: unknown, format: SimpleFormat = "text"): React.ReactNode {
+  if (v === null || v === undefined || v === "") return <span className="text-fg-subtle">—</span>;
+  switch (format) {
+    case "datetime":
+      return formatDateTime(String(v));
+    case "json":
+      return <span title={JSON.stringify(v)}>{JSON.stringify(v)}</span>;
+    case "severity": {
+      const sev = String(v).toUpperCase();
+      return <Badge tone={sev === "CRITICAL" ? "rose" : sev === "WARN" ? "amber" : "neutral"}>{sev.toLowerCase()}</Badge>;
+    }
+    default:
+      return String(v);
+  }
+}
+
+/**
+ * Generic polling table for admin lists. Server pages pass a plain column spec (no functions —
+ * server components cannot hand functions to client components), so formatting is by name.
+ */
+export function AdminSimpleList({ title, description, path, columns }: { title: string; description: string; path: string; columns: Array<{ key: string; label: string; format?: SimpleFormat }> }) {
   const { data } = useApi<Array<Record<string, unknown>>>(path, { pollMs: 30_000 });
   return (
     <div className="mx-auto max-w-[1280px]">
       <PageHeader title={title} description={description} />
-      <Card className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-[13px]"><thead className="bg-bg-subtle/60 text-[11.5px] uppercase tracking-[0.08em] text-fg-subtle"><tr>{columns.map((c) => <th key={c.key} className="px-4 py-2 font-medium">{c.label}</th>)}</tr></thead><tbody className="divide-y divide-border">{data?.map((row, i) => <tr key={String(row.id ?? row.key ?? i)}>{columns.map((c) => <td key={c.key} className="max-w-[320px] truncate px-4 py-2">{c.render ? c.render(row[c.key], row) : String(row[c.key] ?? "")}</td>)}</tr>)}{data && !data.length ? <tr><td colSpan={columns.length} className="px-4 py-8 text-center text-fg-muted">Nothing yet.</td></tr> : null}</tbody></table></Card>
+      <Card className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-[13px]"><thead className="bg-bg-subtle/60 text-[11.5px] uppercase tracking-[0.08em] text-fg-subtle"><tr>{columns.map((c) => <th key={c.key} className="px-4 py-2 font-medium">{c.label}</th>)}</tr></thead><tbody className="divide-y divide-border">{data?.map((row, i) => <tr key={String(row.id ?? row.key ?? i)}>{columns.map((c) => <td key={c.key} className="max-w-[320px] truncate px-4 py-2">{formatCell(row[c.key], c.format)}</td>)}</tr>)}{data && !data.length ? <tr><td colSpan={columns.length} className="px-4 py-8 text-center text-fg-muted">Nothing yet.</td></tr> : null}</tbody></table></Card>
     </div>
   );
 }
