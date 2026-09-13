@@ -11,7 +11,7 @@ import { rateLimit, RULES } from "@/lib/rate-limit";
 import { logger } from "@/lib/observability/logger";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { sendEmailInBackground } from "@/lib/providers/email";
-import { adminInviteEmail } from "@/lib/providers/email/templates";
+import { adminInviteEmail, passwordResetEmail } from "@/lib/providers/email/templates";
 
 // ---------------------------------------------------------------------------------------------
 // Audit (append-only)
@@ -206,6 +206,27 @@ export async function adminResetMfa(admin: AdminContext, id: string) {
   await db.update(schema.adminUsers).set({ mfaEncryptedSecret: null, mfaConfirmedAt: null, mfaRecoveryCodeHashes: [], updatedAt: new Date() }).where(eq(schema.adminUsers.id, id));
   await db.update(schema.adminSessions).set({ revokedAt: new Date() }).where(and(eq(schema.adminSessions.adminUserId, id), isNull(schema.adminSessions.revokedAt)));
   await adminAudit(admin, "admin.mfa_reset", { targetType: "admin_user", targetId: id });
+}
+
+/**
+ * Owner-only: issue a password-reset link for a customer and hand it back to the admin. Exists for
+ * the phase before outbound email is configured and for customers whose mailbox is broken. The
+ * link is the normal 1-hour single-use reset token; the customer still chooses the password.
+ */
+export async function adminIssuePasswordResetLink(admin: AdminContext, userId: string): Promise<{ url: string; email: string; expiresAt: Date }> {
+  requireAdminRole(admin, ["SUPER_ADMIN"]);
+  const db = await getDb();
+  const user = await db.query.users.findFirst({ where: and(eq(schema.users.id, userId), isNull(schema.users.deletedAt)), columns: { id: true, email: true, firstName: true } });
+  if (!user) throw notFound("User not found");
+  const raw = randomToken(32);
+  const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+  await db.insert(schema.oneTimeTokens).values({ purpose: "PASSWORD_RESET", tokenHash: sha256(raw), userId: user.id, email: user.email, expiresAt });
+  // Also clears a lockout so the customer can sign in as soon as they set the new password.
+  await db.update(schema.users).set({ lockedUntil: null, failedLoginCount: 0 }).where(eq(schema.users.id, user.id));
+  const url = `${env().APP_URL}/reset-password?token=${raw}`;
+  sendEmailInBackground(passwordResetEmail(user.email, user.firstName, url));
+  await adminAudit(admin, "admin.user_password_reset_issued", { targetType: "user", targetId: user.id });
+  return { url, email: user.email, expiresAt };
 }
 
 /** Support action for the pre-email phase and for stuck customers: mark a customer's email verified. */

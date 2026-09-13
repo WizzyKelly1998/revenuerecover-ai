@@ -63,6 +63,7 @@ route("POST", "users/:id/unlock", withAdminApi({}, async ({ admin: a, params }) 
   await admin.adminUnlockUser(a!, params.id);
   return { ok: true };
 }));
+route("POST", "users/:id/password-reset-link", withAdminApi({ roles: ["SUPER_ADMIN"] }, async ({ admin: a, params }) => admin.adminIssuePasswordResetLink(a!, params.id)));
 route("POST", "users/:id/verify-email", withAdminApi({}, async ({ admin: a, params }) => admin.adminVerifyUserEmail(a!, params.id)));
 route("GET", "admins", withAdminApi({ roles: ["SUPER_ADMIN"] }, async () => admin.adminListAdmins()));
 route("POST", "admins", withAdminApi({ roles: ["SUPER_ADMIN"], body: z.object({ email: z.string().email(), name: z.string().trim().min(1).max(80), role: z.enum(["SUPER_ADMIN", "SUPPORT", "READ_ONLY"]) }) }, async ({ admin: a, body }) => admin.adminInvite(a!, body)));

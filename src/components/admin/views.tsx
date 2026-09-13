@@ -7,7 +7,7 @@ import { RefreshCw, Search, ShieldCheck } from "lucide-react";
 import { useApi } from "@/lib/client/use-api";
 import { apiPost, ApiError } from "@/lib/client/api";
 import { cn, formatDateTime, formatMoney, formatNumber, STATUS_LABELS } from "@/lib/utils";
-import { Badge, Card, CardBody, CardHeader, Field, Input, Select, Skeleton, Stat, Switch, statusTone } from "@/components/ui/primitives";
+import { Badge, Card, CardBody, CardHeader, Dialog, Field, Input, Select, Skeleton, Stat, Switch, statusTone } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { QrCode } from "@/components/app/settings/account";
@@ -199,9 +199,17 @@ export function AdminOrganizationDetail({ id }: { id: string }) {
   );
 }
 
-export function AdminUsers() {
+export function AdminUsers({ isOwner }: { isOwner: boolean }) {
   const toast = useToast();
   const s = useSearch();
+  const [resetLink, setResetLink] = React.useState<{ url: string; email: string; expiresAt: string } | null>(null);
+  async function issueReset(id: string) {
+    try {
+      setResetLink(await apiPost<{ url: string; email: string; expiresAt: string }>(`/api/admin/users/${id}/password-reset-link`));
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : "Failed");
+    }
+  }
   const { data, refetch } = useApi<{ items: Array<{ id: string; email: string; firstName: string; lastName: string; emailVerifiedAt: string | null; mfaEnabled: boolean; lockedUntil: string | null; lastLoginAt: string | null; createdAt: string; deletedAt: string | null }>; total: number }>(`/api/admin/users?search=${encodeURIComponent(s.d)}&pageSize=50`);
   async function act(path: string, ok: string) {
     try {
@@ -219,10 +227,13 @@ export function AdminUsers() {
         <table className="w-full min-w-[760px] text-left text-[13px]">
           <thead className="bg-bg-subtle/60 text-[11.5px] uppercase tracking-[0.08em] text-fg-subtle"><tr><th className="px-4 py-2 font-medium">User</th><th className="px-4 py-2 font-medium">Verified</th><th className="px-4 py-2 font-medium">MFA</th><th className="px-4 py-2 font-medium">Last login</th><th className="px-4 py-2 font-medium">State</th><th className="px-4 py-2 font-medium"></th></tr></thead>
           <tbody className="divide-y divide-border">
-            {data?.items.map((u) => <tr key={u.id}><td className="px-4 py-2.5"><span className="font-medium">{u.firstName} {u.lastName}</span><span className="block text-[11.5px] text-fg-subtle">{u.email}</span></td><td className="px-4 py-2.5">{u.emailVerifiedAt ? "Yes" : "No"}</td><td className="px-4 py-2.5">{u.mfaEnabled ? <Badge tone="signal">on</Badge> : "—"}</td><td className="px-4 py-2.5 text-fg-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "never"}</td><td className="px-4 py-2.5">{u.deletedAt ? <Badge tone="rose">deleted</Badge> : u.lockedUntil && new Date(u.lockedUntil) > new Date() ? <Badge tone="amber">locked</Badge> : <Badge tone="neutral">active</Badge>}</td><td className="px-4 py-2.5 text-right whitespace-nowrap">{!u.emailVerifiedAt && !u.deletedAt ? <Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/verify-email`, "Email marked verified")}>Verify email</Button> : null}<Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/unlock`, "Unlocked")}>Unlock</Button><Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/revoke-sessions`, "Sessions revoked")}>Revoke sessions</Button></td></tr>)}
+            {data?.items.map((u) => <tr key={u.id}><td className="px-4 py-2.5"><span className="font-medium">{u.firstName} {u.lastName}</span><span className="block text-[11.5px] text-fg-subtle">{u.email}</span></td><td className="px-4 py-2.5">{u.emailVerifiedAt ? "Yes" : "No"}</td><td className="px-4 py-2.5">{u.mfaEnabled ? <Badge tone="signal">on</Badge> : "—"}</td><td className="px-4 py-2.5 text-fg-muted">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "never"}</td><td className="px-4 py-2.5">{u.deletedAt ? <Badge tone="rose">deleted</Badge> : u.lockedUntil && new Date(u.lockedUntil) > new Date() ? <Badge tone="amber">locked</Badge> : <Badge tone="neutral">active</Badge>}</td><td className="px-4 py-2.5 text-right whitespace-nowrap">{!u.emailVerifiedAt && !u.deletedAt ? <Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/verify-email`, "Email marked verified")}>Verify email</Button> : null}{isOwner && !u.deletedAt ? <Button size="sm" variant="ghost" onClick={() => issueReset(u.id)}>Reset password link</Button> : null}<Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/unlock`, "Unlocked")}>Unlock</Button><Button size="sm" variant="ghost" onClick={() => act(`/api/admin/users/${u.id}/revoke-sessions`, "Sessions revoked")}>Revoke sessions</Button></td></tr>)}
           </tbody>
         </table>
       </Card>
+      <Dialog open={Boolean(resetLink)} onClose={() => setResetLink(null)} title="Password reset link" description={resetLink ? `Also emailed to ${resetLink.email} (if email delivery is configured). Single use, valid until ${formatDateTime(resetLink.expiresAt)}. Send it only to the account owner.` : undefined} footer={<Button onClick={() => setResetLink(null)}>Done</Button>}>
+        {resetLink ? <div className="flex items-center gap-2 rounded-xl border border-border bg-bg-subtle p-3"><code className="min-w-0 flex-1 break-all text-[12px]">{resetLink.url}</code><Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(resetLink.url).then(() => toast.success("Copied"), () => toast.error("Copy failed"))}>Copy</Button></div> : null}
+      </Dialog>
     </div>
   );
 }

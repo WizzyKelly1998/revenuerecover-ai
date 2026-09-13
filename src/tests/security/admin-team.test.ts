@@ -73,6 +73,18 @@ describe("admin team management", () => {
     expect(verified.status).toBe(200);
     expect(verified.data!.changed).toBe(true);
 
+    // Owner can issue a password-reset link for a customer; support cannot. The link works once.
+    const noLink = await call(adminPost, `/api/admin/users/${user.id}/password-reset-link`, { method: "POST", adminSession: support, params: P("users", user.id, "password-reset-link") });
+    expect(noLink.status).toBe(403);
+    const link = await call<{ url: string }>(adminPost, `/api/admin/users/${user.id}/password-reset-link`, { method: "POST", adminSession: owner, params: P("users", user.id, "password-reset-link") });
+    expect(link.status).toBe(200);
+    const resetToken = link.data!.url.split("token=")[1];
+    const { POST: authPost } = await import("@/app/api/auth/[action]/route");
+    const reset = await call(authPost, "/api/auth/reset-password", { body: { token: resetToken, password: "FreshPassword2026" }, params: { action: "reset-password" } });
+    expect(reset.status).toBe(200);
+    const login = await call(authPost, "/api/auth/login", { body: { email: user.email, password: "FreshPassword2026" }, params: { action: "login" } });
+    expect(login.status).toBe(200);
+
     // Owner sees both, cannot demote/deactivate self, cannot remove the last owner.
     const list = await call<Array<{ id: string; email: string; status: string; role: string }>>(adminGet, "/api/admin/admins", { adminSession: owner, params: P("admins") });
     expect(list.data!.some((a) => a.email === inviteeEmail && a.status === "active")).toBe(true);
