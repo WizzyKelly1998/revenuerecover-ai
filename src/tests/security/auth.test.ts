@@ -13,6 +13,34 @@ import { createUser, uniq } from "../helpers/factories";
 const SESSION = "rr_session";
 
 describe("authentication", () => {
+  it("verifies with the 6-digit code from the email, rate-limits guesses, and invalidates the link", async () => {
+    _resetRateLimitStore();
+    const email = `${uniq("code")}@example.com`;
+    const res = await call(authPost, "/api/auth/signup", { body: { email, password: "CorrectHorse42!", firstName: "Cody", lastName: "Owner", acceptTerms: true }, params: { action: "signup" } });
+    const token = cookieValue(res.headers, SESSION);
+    const mail = [...ConsoleEmailProvider.sent].reverse().find((m) => m.to === email)!;
+    const code = mail.subject.match(/^(\d{6}) is your/)![1];
+    expect(mail.text).toContain(code);
+    const link = mail.text.match(/token=([A-Za-z0-9_-]+)/)![1];
+
+    // Wrong guesses are rejected and counted.
+    for (let i = 0; i < 5; i++) {
+      const bad = await call(authPost, "/api/auth/verify-email-code", { session: token, body: { code: "000000" }, params: { action: "verify-email-code" } });
+      expect(bad.status).toBe(400);
+    }
+    const limited = await call(authPost, "/api/auth/verify-email-code", { session: token, body: { code }, params: { action: "verify-email-code" } });
+    expect(limited.status).toBe(429);
+    _resetRateLimitStore();
+
+    const ok = await call(authPost, "/api/auth/verify-email-code", { session: token, body: { code: `${code.slice(0, 3)} ${code.slice(3)}` }, params: { action: "verify-email-code" } });
+    expect(ok.status).toBe(200);
+    const me = await call<{ user: { emailVerifiedAt: string | null } }>(authGet, "/api/auth/me", { session: token, params: { action: "me" } });
+    expect(me.data!.user.emailVerifiedAt).toBeTruthy();
+    // The link from the same email is consumed too.
+    const again = await call(authPost, "/api/auth/verify-email", { body: { token: link }, params: { action: "verify-email" } });
+    expect(again.status).toBe(400);
+  });
+
   it("signs up, requires email verification, verifies via emailed link, creates an organization", async () => {
     const email = `${uniq("signup")}@example.com`;
     const res = await call(authPost, "/api/auth/signup", { body: { email, password: "CorrectHorse42!", firstName: "Ava", lastName: "Owner", acceptTerms: true }, params: { action: "signup" } });
@@ -27,7 +55,7 @@ describe("authentication", () => {
     expect((blocked.error?.details as { reason: string }).reason).toBe("EMAIL_NOT_VERIFIED");
 
     // Verification link was emailed.
-    const mail = ConsoleEmailProvider.sent.find((m) => m.to === email && /confirm/i.test(m.subject));
+    const mail = ConsoleEmailProvider.sent.find((m) => m.to === email && /verification code/i.test(m.subject));
     const link = mail!.text.match(/token=([A-Za-z0-9_-]+)/)![1];
     const verify = await call(authPost, "/api/auth/verify-email", { body: { token: link }, params: { action: "verify-email" } });
     expect(verify.status).toBe(200);

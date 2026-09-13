@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { consumeRecoveryCode, generateRecoveryCodes, generateTotpSecret, otpauthUri, verifyTotp } from "@/lib/auth/mfa";
 import { hashPassword, validatePasswordStrength, verifyPassword } from "@/lib/auth/password";
 import { createSession, revokeAllSessions } from "@/lib/auth/session";
+import { randomInt } from "node:crypto";
 import { fingerprint, randomToken, sha256 } from "@/lib/crypto";
 import { env } from "@/lib/env";
 import type { GoogleProfile } from "@/lib/auth/google";
@@ -63,18 +64,46 @@ export async function signup(
   return { userId: user.id, sessionToken: token };
 }
 
+const CODE_TTL_MS = 15 * 60 * 1000;
+
+/** 6-digit code hashed together with the user id, so a guess for one account is useless for another. */
+function codeHash(userId: string, code: string): string {
+  return sha256(`code:${userId}:${code}`);
+}
+
 async function issueVerificationEmail(userId: string, email: string, firstName: string) {
   const db = await getDb();
   const raw = randomToken(32);
-  await db.insert(schema.oneTimeTokens).values({
-    purpose: "EMAIL_VERIFY",
-    tokenHash: sha256(raw),
-    userId,
-    email,
-    expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
-  });
+  const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+  // Invalidate earlier codes so only the latest email is valid (a resend must not leave two live codes).
+  await db.update(schema.oneTimeTokens).set({ consumedAt: new Date() }).where(and(eq(schema.oneTimeTokens.userId, userId), eq(schema.oneTimeTokens.purpose, "EMAIL_VERIFY"), isNull(schema.oneTimeTokens.consumedAt)));
+  await db.insert(schema.oneTimeTokens).values([
+    { purpose: "EMAIL_VERIFY", tokenHash: sha256(raw), userId, email, expiresAt: new Date(Date.now() + TOKEN_TTL_MS) },
+    { purpose: "EMAIL_VERIFY", tokenHash: codeHash(userId, code), userId, email, payload: { kind: "code" }, expiresAt: new Date(Date.now() + CODE_TTL_MS) },
+  ]);
   const url = `${env().APP_URL}/verify-email?token=${raw}`;
-  sendEmailInBackground(verificationEmail(email, firstName, url));
+  sendEmailInBackground(verificationEmail(email, firstName, url, code));
+}
+
+/** Verify with the 6-digit code from the email. Requires the signed-in (unverified) user. */
+export async function verifyEmailCode(userId: string, code: string, meta: RequestMeta): Promise<{ userId: string }> {
+  const rl = await rateLimit(`verify-code:${userId}`, RULES.verifyCode);
+  if (!rl.allowed) throw new AppError("RATE_LIMITED", "Too many attempts. Request a new code and try again in 15 minutes.");
+  const digits = code.replace(/\D/g, "");
+  if (digits.length !== 6) throw badRequest("Enter the 6-digit code from the email.");
+  const db = await getDb();
+  const now = new Date();
+  const row = await db.query.oneTimeTokens.findFirst({
+    where: and(eq(schema.oneTimeTokens.tokenHash, codeHash(userId, digits)), eq(schema.oneTimeTokens.userId, userId), eq(schema.oneTimeTokens.purpose, "EMAIL_VERIFY"), isNull(schema.oneTimeTokens.consumedAt), gt(schema.oneTimeTokens.expiresAt, now)),
+  });
+  if (!row) throw badRequest("That code is incorrect or has expired.");
+  await db.transaction(async (tx) => {
+    // Consume every outstanding verification token for this user (the link included).
+    await tx.update(schema.oneTimeTokens).set({ consumedAt: now }).where(and(eq(schema.oneTimeTokens.userId, userId), eq(schema.oneTimeTokens.purpose, "EMAIL_VERIFY"), isNull(schema.oneTimeTokens.consumedAt)));
+    await tx.update(schema.users).set({ emailVerifiedAt: now, updatedAt: now }).where(and(eq(schema.users.id, userId), isNull(schema.users.emailVerifiedAt)));
+  });
+  await audit(actor(userId, meta, row.email ?? ""), "auth.email_verified", { resourceType: "user", resourceId: userId, metadata: { method: "code" } });
+  return { userId };
 }
 
 export async function resendVerification(userId: string, meta: RequestMeta): Promise<void> {

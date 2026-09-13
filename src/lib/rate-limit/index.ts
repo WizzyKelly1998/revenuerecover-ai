@@ -133,6 +133,8 @@ export const RULES = {
   passwordResetEmail: { limit: 3, windowMs: HOUR },
   passwordResetIp: { limit: 10, windowMs: HOUR },
   verifyResend: { limit: 3, windowMs: 15 * MIN },
+  // 6-digit codes: 5 guesses per 15 minutes per user makes brute force impractical within the code's lifetime.
+  verifyCode: { limit: 5, windowMs: 15 * MIN },
   apiSession: { limit: 600, windowMs: MIN },
   apiKey: { limit: 300, windowMs: MIN },
   smsPerConversation: { limit: 10, windowMs: MIN },

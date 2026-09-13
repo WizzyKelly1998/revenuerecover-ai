@@ -77,6 +77,8 @@ const handlers: Record<string, (req: NextRequest, ctx: RouteParams) => Promise<R
 
   "verify-email": withApi({ auth: "none", body: z.object({ token: z.string().min(20) }) }, async ({ req, body, requestId }) => auth.verifyEmail(body.token, meta(req, requestId))),
 
+  "verify-email-code": withApi({ requireVerifiedEmail: false, requireOrg: false, body: z.object({ code: z.string().trim().min(6).max(8) }) }, async ({ req, body, session, requestId }) => auth.verifyEmailCode(session!.user.id, body.code, meta(req, requestId))),
+
   "resend-verification": withApi({ requireVerifiedEmail: false, requireOrg: false }, async ({ req, session, requestId }) => {
     await auth.resendVerification(session!.user.id, meta(req, requestId));
     return { ok: true };

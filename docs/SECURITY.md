@@ -33,7 +33,9 @@ sender (prompt injection, loop induction, cost inflation), a compromised employe
   refresh. Session row records IP + user-agent hash for suspicious-login detection.
 - Login regenerates the session (no fixation). Logout deletes the row. "Sign out everywhere"
   deletes all rows for the user. Password change/reset revokes all sessions.
-- Email verification and password reset use single-use, 1-hour tokens stored hashed.
+- Email verification offers a one-click link (1 hour) and a 6-digit code (15 minutes) in the same
+  email; both single-use, stored hashed (the code hash is bound to the user id), 5 code guesses per
+  15 minutes per user, and a resend invalidates earlier codes. Password reset uses a 1-hour link.
 - Lockout: after 5 failed attempts per account or per IP in 15 minutes → 15-minute lock, with
   exponential growth. Attempts logged to `login_attempts`.
 - MFA: TOTP (RFC 6238) via `otpauth`; secrets encrypted at rest with `APP_ENCRYPTION_KEY`

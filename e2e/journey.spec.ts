@@ -54,7 +54,7 @@ test.describe.serial("customer journey", () => {
     await page.goto("/app");
     await expect(page).toHaveURL(/\/verify-email/);
 
-    const link = lastEmailLink(email, /confirm/i);
+    const link = lastEmailLink(email, /verification code/i);
     await page.goto(link);
     await expect(page).toHaveURL(/\/app\/create-business/, { timeout: 20_000 });
 

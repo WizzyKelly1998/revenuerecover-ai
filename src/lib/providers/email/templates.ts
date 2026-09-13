@@ -44,19 +44,20 @@ export function layout(o: LayoutOpts): string {
 </td></tr></table></body></html>`;
 }
 
-export function verificationEmail(to: string, firstName: string, url: string): OutboundEmail {
+export function verificationEmail(to: string, firstName: string, url: string, code: string): OutboundEmail {
   const app = env().APP_NAME;
+  const pretty = `${code.slice(0, 3)} ${code.slice(3)}`;
   return {
     to,
-    subject: `Confirm your email for ${app}`,
+    subject: `${code} is your ${app} verification code`,
     html: layout({
       title: "Confirm your email",
-      preheader: "One click and your account is ready.",
-      bodyHtml: `<p>Hi ${esc(firstName)},</p><p>Confirm this address to finish setting up your ${esc(app)} account. The link works for one hour.</p>`,
+      preheader: `Your code is ${code}. It expires in 15 minutes.`,
+      bodyHtml: `<p>Hi ${esc(firstName)},</p><p>Enter this code on the verification screen to finish setting up your ${esc(app)} account:</p><p style="font-size:32px;font-weight:700;letter-spacing:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:20px 0;text-align:center">${esc(pretty)}</p><p style="color:#6b7280">The code expires in 15 minutes. Prefer one click? Use the button below (valid for one hour).</p>`,
       cta: { label: "Confirm email", url },
       footerNote: "If you did not create this account, you can ignore this email.",
     }),
-    text: `Hi ${firstName},\n\nConfirm your email for ${app} by opening this link (valid for one hour):\n${url}\n\nIf you did not create this account, ignore this email.`,
+    text: `Hi ${firstName},\n\nYour ${app} verification code is: ${code}\n(It expires in 15 minutes.)\n\nOr confirm with one click (valid for one hour):\n${url}\n\nIf you did not create this account, ignore this email.`,
   };
 }
 

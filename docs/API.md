@@ -35,7 +35,7 @@ Creates the contact (deduplicated by phone) and lead, fires `NEW_LEAD` automatio
 
 | Method & path | Purpose |
 |---|---|
-| `POST /api/auth/{signup,login,mfa,logout,logout-all,verify-email,resend-verification,forgot-password,reset-password,change-password,mfa-enroll,mfa-confirm,mfa-disable,switch-organization,delete-account}` | Auth flows |
+| `POST /api/auth/{signup,login,mfa,logout,logout-all,verify-email,verify-email-code,resend-verification,forgot-password,reset-password,change-password,mfa-enroll,mfa-confirm,mfa-disable,switch-organization,delete-account}` | Auth flows |
 | `GET|PATCH /api/auth/me`, `GET /api/auth/sessions`, `GET /api/auth/csrf` | Session info (`me` includes `auth.hasPassword` and linked `auth.providers`) |
 | `GET /api/auth/google`, `GET /api/auth/google/callback` | Google sign-in (browser navigations; see `docs/GOOGLE_AUTH.md`) |
 | `GET|POST /api/v1/organizations`, `GET|PATCH|DELETE /api/v1/organization` | Businesses |

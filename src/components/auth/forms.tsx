@@ -209,21 +209,53 @@ export function VerifyEmail({ token, alreadyVerified }: { token: string | null; 
   async function resend() {
     try {
       await apiPost("/api/auth/resend-verification");
-      toast.success("Email sent", "Check your inbox for a fresh link.");
+      toast.success("Email sent", "A fresh code and link are on the way.");
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : "Could not resend");
+    }
+  }
+  const [code, setCode] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  async function submitCode(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    try {
+      await apiPost("/api/auth/verify-email-code", { code });
+      setState("done");
+      setTimeout(() => {
+        router.push("/app");
+        router.refresh();
+      }, 900);
+    } catch (e) {
+      setMessage(e instanceof ApiError ? e.message : "Verification failed");
+      setBusy(false);
     }
   }
   if (alreadyVerified && !token) {
     return <AuthFrame title="You are verified" subtitle="Your email is confirmed."><Button href="/app" size="lg" className="w-full">Go to dashboard <ArrowRight className="h-4 w-4" /></Button></AuthFrame>;
   }
+  if (state === "done" || state === "verifying") {
+    return (
+      <AuthFrame title={state === "done" ? "Email confirmed" : "Check your email"} subtitle={state === "done" ? "Taking you to your dashboard…" : undefined}>
+        <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-bg-elevated p-8 text-center">
+          {state === "done" ? <CheckCircle2 className="h-10 w-10 text-signal" /> : <><MailCheck className="h-10 w-10 text-fg-subtle" /><p className="text-sm text-fg-muted">Verifying…</p></>}
+        </div>
+      </AuthFrame>
+    );
+  }
   return (
-    <AuthFrame title={state === "done" ? "Email confirmed" : state === "error" ? "Link not valid" : "Check your email"} subtitle={state === "done" ? "Taking you to your dashboard…" : state === "error" ? message : "We sent a confirmation link. It works for one hour."}>
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-bg-elevated p-8 text-center">
-        {state === "done" ? <CheckCircle2 className="h-10 w-10 text-signal" /> : <MailCheck className="h-10 w-10 text-fg-subtle" />}
-        {state === "verifying" ? <p className="text-sm text-fg-muted">Verifying…</p> : null}
-        {state !== "done" ? <Button variant="secondary" onClick={resend}>Resend the email</Button> : null}
-        <p className="text-[12.5px] text-fg-subtle">Using the console email provider? The link is printed in the server log.</p>
+    <AuthFrame title="Check your email" subtitle="We sent you a 6-digit code. Enter it below, or tap the link in the email.">
+      <form onSubmit={submitCode} className="space-y-4" noValidate>
+        {message ? <p role="alert" className="rounded-lg border border-rose/30 bg-rose-soft px-3 py-2 text-[13px] text-rose">{state === "error" ? `${message} Enter the code from the email instead.` : message}</p> : null}
+        <Field label="Verification code" htmlFor="ve-code">
+          <Input id="ve-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]*" maxLength={7} autoFocus placeholder="123 456" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))} className="text-center text-[22px] font-semibold tracking-[0.35em] tnum" />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={busy} disabled={code.length !== 6}>Verify <ArrowRight className="h-4 w-4" /></Button>
+      </form>
+      <div className="mt-6 flex flex-col items-center gap-2 text-center text-[13px] text-fg-muted">
+        <p>The code expires in 15 minutes. Didn&apos;t get it? Check spam, or</p>
+        <Button variant="ghost" size="sm" onClick={resend}>Send a new code</Button>
       </div>
     </AuthFrame>
   );
