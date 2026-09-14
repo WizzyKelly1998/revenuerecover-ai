@@ -16,6 +16,25 @@ export interface AiConfig {
   qualificationQuestions: string[]; maxAiTurns: number; quietHoursStart: string | null; quietHoursEnd: string | null; respectQuietHours: boolean; allowedUrls: string[];
 }
 
+/** Minutes covered by a quiet window that may wrap past midnight (e.g. 21:00 → 07:00). */
+function quietMinutes(start: string | null, end: string | null): number | null {
+  if (!start || !end) return null;
+  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const a = toMin(start);
+  const b = toMin(end);
+  return b >= a ? b - a : 24 * 60 - a + b;
+}
+function quietHint(start: string | null, end: string | null): string {
+  const m = quietMinutes(start, end);
+  if (m === null) return "typical: 21:00 to 07:00";
+  return `quiet for ${Math.round(m / 60)}h a day`;
+}
+function quietWarning(start: string | null, end: string | null): string | undefined {
+  const m = quietMinutes(start, end);
+  if (m !== null && m > 14 * 60) return "That silences follow-ups for most of the day. Quiet hours normally cover the night only, e.g. 21:00 to 07:00.";
+  return undefined;
+}
+
 export function AiSettings({ canManage, embedded, onSaved }: { canManage: boolean; embedded?: boolean; onSaved?: () => void }) {
   const toast = useToast();
   const { data, refetch } = useApi<AiConfig>("/api/v1/ai");
@@ -100,7 +119,7 @@ export function AiSettings({ canManage, embedded, onSaved }: { canManage: boolea
         <CardBody className="grid gap-4 sm:grid-cols-3">
           <Field label="Max assistant replies per conversation" htmlFor="ai-turns"><Input id="ai-turns" type="number" min={1} max={100} value={f.maxAiTurns} onChange={(e) => set("maxAiTurns", Number(e.target.value))} disabled={!canManage} /></Field>
           <Field label="Quiet hours start" htmlFor="ai-qs"><Input id="ai-qs" type="time" value={f.quietHoursStart ?? ""} onChange={(e) => set("quietHoursStart", e.target.value || null)} disabled={!canManage} /></Field>
-          <Field label="Quiet hours end" htmlFor="ai-qe"><Input id="ai-qe" type="time" value={f.quietHoursEnd ?? ""} onChange={(e) => set("quietHoursEnd", e.target.value || null)} disabled={!canManage} /></Field>
+          <Field label="Quiet hours end" htmlFor="ai-qe" hint={quietHint(f.quietHoursStart, f.quietHoursEnd)} error={quietWarning(f.quietHoursStart, f.quietHoursEnd)}><Input id="ai-qe" type="time" value={f.quietHoursEnd ?? ""} onChange={(e) => set("quietHoursEnd", e.target.value || null)} disabled={!canManage} /></Field>
           <label className="flex items-center justify-between rounded-xl border border-border px-3 py-2.5 text-[13.5px] sm:col-span-3"><span>Hold automated texts during quiet hours (missed-call replies still go out — the customer just texted you)</span><Switch checked={f.respectQuietHours} onChange={(v) => set("respectQuietHours", v)} disabled={!canManage} label="Respect quiet hours" /></label>
           <Field label="Links the assistant may share" hint="https only, comma separated" htmlFor="ai-urls" className="sm:col-span-3"><Input id="ai-urls" value={f.allowedUrls.join(", ")} onChange={(e) => set("allowedUrls", e.target.value.split(",").map((s) => s.trim()))} placeholder="https://yourbusiness.com/book" disabled={!canManage} /></Field>
         </CardBody>

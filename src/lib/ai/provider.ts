@@ -136,9 +136,27 @@ class SimulatedProvider implements AIProvider {
       }
       return this.tool("request_human_handoff", { reason: "Customer asked about pricing and no pricing guidance is configured", urgency: "normal" });
     }
-    if (YES.test(msg) && h.collected.proposedSlots) {
-      const first = h.collected.proposedSlots.split("|")[0]?.trim();
-      if (first) return this.tool("request_appointment", { startsAtIso: first, note: "Customer accepted the first proposed slot" });
+    if (h.collected.proposedSlots) {
+      // Pick a slot from "yes", "the first one", "the 2nd", "9am", or a weekday name.
+      const slots = h.collected.proposedSlots.split("|").map((x) => x.trim()).filter(Boolean);
+      let idx = -1;
+      const ordinal = msg.match(/\b(first|1st|second|2nd|third|3rd|last)\b/i)?.[1]?.toLowerCase();
+      if (ordinal) idx = ordinal === "first" || ordinal === "1st" ? 0 : ordinal === "second" || ordinal === "2nd" ? 1 : ordinal === "last" ? slots.length - 1 : 2;
+      const hour = msg.match(/\b(\d{1,2})(?::\d{2})?\s*(am|pm)\b/i);
+      if (idx < 0 && hour) {
+        let hh = Number(hour[1]);
+        if (hour[2].toLowerCase() === "pm" && hh < 12) hh += 12;
+        if (hour[2].toLowerCase() === "am" && hh === 12) hh = 0;
+        idx = slots.findIndex((iso) => new Date(iso).getHours() === hh);
+      }
+      const day = msg.match(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i)?.[1]?.toLowerCase();
+      if (idx < 0 && day) {
+        const matches = slots.filter((iso) => new Date(iso).toString().slice(0, 3).toLowerCase() === day);
+        if (matches.length === 1) idx = slots.indexOf(matches[0]);
+        else if (matches.length > 1) return this.text(`Sure — which time works best? Reply with the time, for example "9 AM".`);
+      }
+      if (idx < 0 && YES.test(msg)) idx = 0;
+      if (idx >= 0 && slots[idx]) return this.tool("request_appointment", { startsAtIso: slots[idx], note: `Customer chose proposed slot ${idx + 1}` });
     }
 
     // Extract details from the message.
@@ -146,7 +164,12 @@ class SimulatedProvider implements AIProvider {
     const addr = msg.match(ADDRESS)?.[0] ?? (ZIP.test(msg) ? msg.match(ZIP)?.[0] : null);
     if (addr && !h.collected.address) details.address = addr;
     if (!h.collected.serviceRequested && msg.length > 3 && h.turn <= 2) details.serviceRequested = msg.slice(0, 120);
-    if (!h.collected.urgency && /\b(urgent|asap|today|tomorrow|this week|whenever|no rush|not urgent|soon)\b/i.test(msg)) details.urgency = msg.match(/\b(urgent|asap|today|tomorrow|this week|whenever|no rush|not urgent|soon)\b/i)![0];
+    const URGENCY = /\b(urgent|emergency|asap|right away|now|today|tomorrow|this week|next week|whenever|no rush|not urgent|soon)\b/i;
+    const askedUrgency = Boolean(h.collected.serviceRequested && h.collected.address && !h.collected.urgency);
+    if (!h.collected.urgency && URGENCY.test(msg)) details.urgency = msg.match(URGENCY)![0];
+    // A bare "yes" to "Is this urgent…?" means urgent; a bare "no" means sometime this week.
+    else if (askedUrgency && /^\s*(yes|yeah|yep|y)\b/i.test(msg)) details.urgency = "urgent";
+    else if (askedUrgency && /^\s*(no|nope|nah)\b/i.test(msg)) details.urgency = "this week";
 
     const merged = { ...h.collected, ...(details as Record<string, string>) };
     const done = merged.serviceRequested && merged.address && merged.urgency;
