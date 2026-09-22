@@ -165,13 +165,13 @@ export function AppShell({ session, children }: { session: AppSession; children:
 
   return (
     <div className="flex min-h-screen bg-bg">
-      <aside className="hidden w-[248px] shrink-0 border-r border-border bg-bg-subtle/60 lg:block">
+      <aside className="hidden w-[248px] shrink-0 border-r border-border bg-bg lg:block">
         <div className="sticky top-0 h-screen">{sidebar}</div>
       </aside>
       {drawer ? (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-ink/50" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 w-[280px] bg-bg-subtle shadow-lg animate-fade-up">{sidebar}</div>
+          <div className="absolute inset-y-0 left-0 w-[280px] border-r border-border bg-bg animate-fade-up">{sidebar}</div>
         </div>
       ) : null}
 

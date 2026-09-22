@@ -157,7 +157,7 @@ function Thread({ id, canTakeover, canWrite, onChanged }: { id: string; canTakeo
             <div key={m.id} className={cn("flex gap-2", mine ? "justify-end" : "justify-start")}>
               {!mine ? <Avatar first={contact.firstName} last={contact.lastName} size={28} className="mt-auto" /> : null}
               <div className={cn("max-w-[78%]", mine && "text-right")}>
-                <div className={cn("inline-block rounded-2xl px-3.5 py-2 text-left text-[14px] leading-relaxed", internal ? "border border-dashed border-amber/50 bg-amber-soft/40 text-fg" : mine ? (m.sender === "AI" ? "bg-gradient-to-br from-signal to-signal-strong text-white" : m.sender === "SYSTEM" ? "bg-bg-inset text-fg" : "bg-fg text-bg-elevated") : "bg-bg-subtle text-fg")}>{m.body}</div>
+                <div className={cn("inline-block rounded-2xl px-3.5 py-2 text-left text-[14px] leading-relaxed", internal ? "border border-dashed border-amber/50 text-fg" : mine ? (m.sender === "AI" ? "border border-signal/40 text-fg" : m.sender === "SYSTEM" ? "border border-border text-fg-muted" : "border border-border-strong bg-bg-subtle text-fg") : "border border-border bg-bg-subtle text-fg")}>{m.body}</div>
                 <p className="mt-1 text-[11px] text-fg-subtle">
                   {internal ? "Internal note" : m.sender === "AI" ? "Assistant" : m.sender === "SYSTEM" ? "Automation" : m.sender === "USER" ? "You / team" : name} · {formatDateTime(m.createdAt)}
                   {mine && !internal ? <> · <span className={cn(m.status === "FAILED" || m.status === "UNDELIVERED" ? "text-rose" : "")}>{m.status.toLowerCase()}</span></> : null}

@@ -33,7 +33,7 @@ export function AdminShell({ admin, children }: { admin: { name: string; email: 
   }
   return (
     <div className="dark flex min-h-screen bg-bg text-fg">
-      <aside className="hidden w-[232px] shrink-0 border-r border-border bg-bg-subtle/60 lg:block">
+      <aside className="hidden w-[232px] shrink-0 border-r border-border bg-bg lg:block">
         <div className="sticky top-0 flex h-screen flex-col">
           <div className="flex h-14 items-center gap-2 px-4"><Logo className="h-6 w-6" /><span className="text-[14px] font-semibold">Platform Ops</span><span className="ml-auto rounded bg-rose/20 px-1.5 text-[10px] font-semibold uppercase text-rose">admin</span></div>
           <nav className="flex-1 space-y-0.5 px-3" aria-label="Admin">

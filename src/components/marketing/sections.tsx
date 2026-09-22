@@ -43,16 +43,15 @@ export function Hero() {
   return (
     <div className="relative overflow-hidden bg-ink text-ink-fg">
       <div className="absolute inset-0 grid-fade" aria-hidden />
-      <div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-signal/10 blur-[120px]" aria-hidden />
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-32 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-40">
         <div>
           <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-ink-border bg-white/[0.04] px-3 py-1 text-[12.5px] font-medium text-ink-fg-muted">
+            <span className="inline-flex items-center gap-2 rounded-full border border-ink-border bg-transparent px-3 py-1 text-[12.5px] font-medium text-ink-fg-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-signal animate-pulse-soft" /> Built for U.S. home-service companies
             </span>
           </Reveal>
           <Reveal delay={0.05}>
-            <h1 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-6xl lg:text-[64px]">
+            <h1 className="mt-5 font-display text-[44px] font-normal leading-[1.02] tracking-[-0.01em] sm:text-6xl lg:text-[72px]">
               Turn missed calls into <span className="text-gradient">booked customers.</span>
             </h1>
           </Reveal>
@@ -64,7 +63,7 @@ export function Hero() {
           <Reveal delay={0.15}>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button href="/signup" variant="ink" size="lg">Start Recovering Revenue <ArrowRight className="h-4 w-4" /></Button>
-              <Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-white/[0.04] text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button>
+              <Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-transparent text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button>
             </div>
             <p className="mt-4 text-[13px] text-ink-fg-muted">14-day free trial · No card required · Your phone still rings first</p>
           </Reveal>
@@ -187,9 +186,9 @@ export function HowItWorks() {
       <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {steps.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.08}>
-            <div className="group relative h-full rounded-2xl border border-ink-border bg-white/[0.03] p-6 transition-colors hover:bg-white/[0.05]">
+            <div className="group relative h-full rounded-2xl border border-ink-border bg-transparent p-6 transition-colors hover:bg-white/[0.05]">
               <span className="absolute right-5 top-5 text-[40px] font-semibold leading-none text-white/[0.06] tnum">0{i + 1}</span>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-signal/15 text-signal"><s.icon className="h-5 w-5" /></span>
+              <span className="icon-tile flex h-12 w-12 items-center justify-center"><s.icon className="h-5 w-5" strokeWidth={1.5} /></span>
               <h3 className="mt-5 text-[17px] font-semibold">{s.title}</h3>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-fg-muted">{s.text}</p>
             </div>
@@ -288,7 +287,7 @@ export function Industries() {
       <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {INDUSTRY_PAGES.map((i, idx) => (
           <Reveal key={i.slug} delay={idx * 0.05}>
-            <Link href={`/${i.slug}`} className="group block h-full rounded-2xl border border-ink-border bg-white/[0.03] p-5 transition-colors hover:border-signal/40 hover:bg-white/[0.05]">
+            <Link href={`/${i.slug}`} className="group block h-full rounded-2xl border border-ink-border bg-transparent p-5 transition-colors hover:border-signal/40 hover:bg-white/[0.05]">
               <p className="text-[17px] font-semibold">{i.name}</p>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-fg-muted">{i.blurb}</p>
               <span className="mt-4 inline-flex items-center gap-1 text-[13px] font-medium text-signal">Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></span>
@@ -312,7 +311,7 @@ export function PricingTable({ plans, standalone }: { plans: PricingPlan[]; stan
         <Eyebrow>Pricing</Eyebrow>
         <Heading>Published prices. No demo call required.</Heading>
         <p className="mt-4 text-[15px] text-ink-fg-muted">Every plan starts with a 14-day free trial of Business. Cancel any time from your billing page. SMS carrier fees are included in your message allowance.</p>
-        <div className="mt-6 inline-flex items-center gap-1 rounded-xl border border-ink-border bg-white/[0.04] p-1 text-[13px]">
+        <div className="mt-6 inline-flex items-center gap-1 rounded-xl border border-ink-border bg-transparent p-1 text-[13px]">
           <button onClick={() => setYearly(false)} className={cn("rounded-lg px-3 py-1.5 font-medium", !yearly ? "bg-white text-ink" : "text-ink-fg-muted")}>Monthly</button>
           <button onClick={() => setYearly(true)} className={cn("rounded-lg px-3 py-1.5 font-medium", yearly ? "bg-white text-ink" : "text-ink-fg-muted")}>Yearly <span className="ml-1 text-signal">2 months free</span></button>
         </div>
@@ -320,14 +319,14 @@ export function PricingTable({ plans, standalone }: { plans: PricingPlan[]; stan
       <div className="mt-12 grid gap-4 lg:grid-cols-3">
         {plans.map((p, i) => (
           <Reveal key={p.code} delay={i * 0.06}>
-            <div className={cn("relative flex h-full flex-col rounded-3xl border p-7", p.highlight ? "border-signal/50 bg-gradient-to-b from-signal/10 to-transparent shadow-glow" : "border-ink-border bg-white/[0.03]")}>
-              {p.highlight ? <span className="absolute -top-3 left-7 rounded-full bg-signal px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">Most popular</span> : null}
+            <div className={cn("relative flex h-full flex-col rounded-2xl border bg-black p-8", p.highlight ? "border-white/40" : "border-ink-border")}>
+              {p.highlight ? <span className="absolute -top-3 left-8 rounded-full border border-ink-border bg-black px-3 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-fg">Most popular</span> : null}
               <p className="text-[18px] font-semibold">{p.name}</p>
               <p className="mt-1 min-h-[40px] text-[13.5px] text-ink-fg-muted">{p.description}</p>
               <p className="mt-5 text-[40px] font-semibold leading-none tracking-[-0.03em] tnum">{money(yearly ? p.yearlyPriceCents / 12 : p.monthlyPriceCents)}<span className="text-[15px] font-normal text-ink-fg-muted">/mo</span></p>
               <p className="mt-1 text-[12.5px] text-ink-fg-muted">{yearly ? `${money(p.yearlyPriceCents)} billed yearly` : "billed monthly"}</p>
               <ul className="mt-6 flex-1 space-y-2.5 text-[14px]">{p.features.map((f) => <li key={f} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" />{f}</li>)}</ul>
-              <Button href="/signup" variant={p.highlight ? "signal" : "ink"} size="lg" className="mt-7">Start free trial</Button>
+              <Button href="/signup" variant="ink" size="lg" className="mt-7">Start free trial</Button>
             </div>
           </Reveal>
         ))}
@@ -335,7 +334,7 @@ export function PricingTable({ plans, standalone }: { plans: PricingPlan[]; stan
       {standalone ? (
         <div className="mt-14 overflow-x-auto rounded-2xl border border-ink-border">
           <table className="w-full min-w-[640px] text-left text-[14px]">
-            <thead className="bg-white/[0.04] text-[12px] uppercase tracking-[0.1em] text-ink-fg-muted"><tr><th className="px-5 py-3 font-medium">Compare</th>{plans.map((p) => <th key={p.code} className="px-5 py-3 font-medium">{p.name}</th>)}</tr></thead>
+            <thead className="bg-transparent text-[12px] uppercase tracking-[0.1em] text-ink-fg-muted"><tr><th className="px-5 py-3 font-medium">Compare</th>{plans.map((p) => <th key={p.code} className="px-5 py-3 font-medium">{p.name}</th>)}</tr></thead>
             <tbody className="divide-y divide-ink-border">
               {[["Business numbers", "phoneNumbers"], ["Team members", "teamMembers"], ["Messages / month", "smsPerMonth"], ["AI conversations / month", "aiConversationsPerMonth"], ["Automations", "automations"], ["Knowledge entries", "knowledgeEntries"], ["API & webhooks", "apiAccess"], ["Priority support", "prioritySupport"]].map(([label, key]) => (
                 <tr key={key}><td className="px-5 py-3 text-ink-fg-muted">{label}</td>{plans.map((p) => { const v = p.limits[key]; return <td key={p.code} className="px-5 py-3 tnum">{typeof v === "boolean" ? (v ? <Check className="h-4 w-4 text-signal" /> : <span className="text-ink-fg-muted">—</span>) : v.toLocaleString("en-US")}</td>; })}</tr>
@@ -379,11 +378,10 @@ export function FinalCta() {
   return (
     <Section className="pb-24">
       <div className="relative overflow-hidden rounded-[32px] border border-ink-border bg-gradient-to-br from-ink-3 via-ink-2 to-ink p-10 text-center sm:p-16">
-        <div className="absolute -top-24 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-signal/20 blur-[100px]" aria-hidden />
         <div className="relative">
           <Heading size="xl">Stop losing the leads you already paid for.</Heading>
           <p className="mx-auto mt-5 max-w-xl text-[16px] text-ink-fg-muted">Set up takes about ten minutes. Nothing goes live until you say so, and your phone keeps ringing exactly as it does today.</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Button href="/signup" variant="ink" size="lg">Start Recovering Revenue <ArrowRight className="h-4 w-4" /></Button><Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-white/[0.04] text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button></div>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Button href="/signup" variant="ink" size="lg">Start Recovering Revenue <ArrowRight className="h-4 w-4" /></Button><Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-transparent text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button></div>
         </div>
       </div>
     </Section>

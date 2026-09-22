@@ -7,7 +7,7 @@ import { cn, initials as initialsOf } from "@/lib/utils";
 /* ------------------------------------------------------------------ Card */
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("rounded-[var(--radius-lg)] border border-border bg-bg-elevated shadow-sm", className)} {...props}>
+    <div className={cn("rounded-[16px] border border-border bg-bg-elevated", className)} {...props}>
       {children}
     </div>
   );
@@ -29,7 +29,7 @@ export function CardBody({ className, children }: { className?: string; children
 
 /* ------------------------------------------------------------------ Inputs */
 export const inputClass =
-  "h-10 w-full rounded-[10px] border border-border bg-bg-elevated px-3 text-sm text-fg placeholder:text-fg-subtle shadow-sm transition-colors hover:border-border-strong focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-rose aria-invalid:focus:ring-rose/25";
+  "h-10 w-full rounded-[6px] border border-border bg-transparent px-3 text-sm text-fg placeholder:text-fg-subtle transition-colors hover:border-border-strong focus:border-blue focus:outline-none focus:ring-1 focus:ring-blue/40 disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-rose aria-invalid:focus:ring-rose/30";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...props }, ref) {
   return <input ref={ref} className={cn(inputClass, className)} {...props} />;
@@ -43,7 +43,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
 
 export const Select = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...props }, ref) {
   return (
-    <select ref={ref} className={cn(inputClass, "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237b8494%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>')] bg-[length:16px_16px] bg-[right_10px_center] bg-no-repeat pr-9", className)} {...props}>
+    <select ref={ref} className={cn(inputClass, "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23a1a4a5%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>')] bg-[length:16px_16px] bg-[right_10px_center] bg-no-repeat pr-9", className)} {...props}>
       {children}
     </select>
   );
@@ -94,17 +94,17 @@ export function Switch({ checked, onChange, label, disabled, id }: { checked: bo
 /* ------------------------------------------------------------------ Badge */
 type Tone = "neutral" | "signal" | "amber" | "rose" | "violet" | "blue" | "cyan";
 const tones: Record<Tone, string> = {
-  neutral: "bg-bg-subtle text-fg-muted border-border",
-  signal: "bg-signal-soft text-signal-strong border-signal/20",
-  amber: "bg-amber-soft text-amber-700 border-amber/30 dark:text-amber",
-  rose: "bg-rose-soft text-rose border-rose/20",
-  violet: "bg-violet-soft text-violet border-violet/20",
-  blue: "bg-blue-soft text-blue border-blue/20",
-  cyan: "bg-cyan/10 text-cyan border-cyan/20",
+  neutral: "bg-transparent text-fg-muted border-border",
+  signal: "bg-transparent text-signal border-signal/30",
+  amber: "bg-transparent text-amber border-amber/30",
+  rose: "bg-transparent text-rose border-rose/30",
+  violet: "bg-transparent text-violet border-violet/30",
+  blue: "bg-transparent text-blue border-blue/30",
+  cyan: "bg-transparent text-cyan border-cyan/30",
 };
 export function Badge({ tone = "neutral", className, children, dot }: { tone?: Tone; className?: string; children: React.ReactNode; dot?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11.5px] font-medium leading-5 tracking-[0.01em]", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-[6px] border px-2 py-0.5 font-mono text-[11.5px] leading-5", tones[tone], className)}>
       {dot ? <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden /> : null}
       {children}
     </span>

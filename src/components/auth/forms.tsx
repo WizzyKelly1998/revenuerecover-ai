@@ -13,7 +13,7 @@ import { Logo } from "@/components/marketing/logo";
 export function AuthFrame({ title, subtitle, children, footer }: { title: string; subtitle?: React.ReactNode; children?: React.ReactNode; footer?: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
-      <div className="hidden w-[46%] flex-col justify-between bg-ink p-10 text-ink-fg lg:flex">
+      <div className="hidden w-[46%] flex-col justify-between border-r border-border bg-ink p-10 text-ink-fg lg:flex">
         <Link href="/" className="flex items-center gap-2"><Logo /><span className="font-semibold">RevenueRecover</span></Link>
         <div className="max-w-md">
           <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-ink-fg-muted">Serious revenue infrastructure</p>

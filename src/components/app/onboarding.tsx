@@ -84,7 +84,7 @@ export function OnboardingWizard({ initialStep, orgName, firstName }: { initialS
       {step === 10 ? (
         <Card>
           <CardBody className="flex flex-col items-center py-12 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-signal-soft text-signal-strong"><Rocket className="h-7 w-7" /></span>
+            <span className="icon-tile flex h-14 w-14 items-center justify-center"><Rocket className="h-7 w-7" /></span>
             <h2 className="mt-4 text-2xl font-semibold tracking-[-0.02em]">Ready to go live</h2>
             <p className="mt-2 max-w-md text-sm text-fg-muted">Once live, every missed call to your business number gets a text within seconds and a follow-up sequence if they go quiet. Automations are on; you can tune them any time.</p>
             <div className="mt-6 flex gap-2"><Button size="lg" variant="signal" onClick={finish} loading={busy}><PartyPopper className="h-4 w-4" /> Go live</Button><Button size="lg" variant="ghost" onClick={() => setStep(9)}>Back</Button></div>

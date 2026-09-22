@@ -1,69 +1,73 @@
 @import "tailwindcss";
 
 /* -------------------------------------------------------------------------------------------
-   Design tokens. Two surfaces share one system:
-   - Marketing ("ink"): deep navy, luminous accents, cinematic.
-   - App: light neutral canvas, dense, fast. The `.dark` class switches the app to dark mode.
-   Accent = "signal" (emerald→cyan) for recovered/positive; amber for missed/attention.
+   Design tokens — "black velvet with violet neon".
+
+   One system for every surface: marketing, auth, customer app and the ops console all sit on a
+   pure #000000 canvas. Layers are separated by 1px graphite hairlines (#292d30), never by
+   shadows. Radius is a two-value scale: 6px for controls (buttons, inputs, badges) and 16px for
+   cards and code windows, 24px for full-width panels.
+
+   Colour roles are deliberately narrow:
+   - violet  → identifiers only (phone numbers, ids, API keys, code strings). Never on buttons
+               or large type.
+   - green   → money recovered / positive status.  amber → missed / needs attention.
+               blue → focus + selected state.      rose  → failure.
+     These are data colours: they belong to values, badges and dots, not to UI chrome.
    ------------------------------------------------------------------------------------------- */
 :root {
-  --bg: #f6f7f9;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #eef0f4;
-  --bg-inset: #e9ecf1;
-  --fg: #0b1220;
-  --fg-muted: #4b5566;
-  --fg-subtle: #7b8494;
-  --border: #e3e6ec;
-  --border-strong: #cfd4dd;
-  --ring: #10b981;
+  /* Surfaces — level 0 void, level 2 lift (panels, scrims, hover states). */
+  --bg: #000000;
+  --bg-elevated: #000000;
+  --bg-subtle: #0b0e14;
+  --bg-inset: #0b0e14;
 
-  --signal: #10b981;
-  --signal-strong: #059669;
-  --signal-soft: #d1fae5;
-  --cyan: #06b6d4;
-  --amber: #f59e0b;
-  --amber-soft: #fef3c7;
-  --rose: #f43f5e;
-  --rose-soft: #ffe4e6;
-  --violet: #8b5cf6;
-  --violet-soft: #ede9fe;
-  --blue: #3b82f6;
-  --blue-soft: #dbeafe;
+  /* Text — white headings, bone body, ash metadata, iron the quietest tier. */
+  --fg: #f0f0f0;
+  --fg-strong: #ffffff;
+  --fg-muted: #a1a4a5;
+  --fg-subtle: #6e727a;
 
-  --ink: #070a12;
-  --ink-2: #0d1220;
-  --ink-3: #131a2b;
-  --ink-border: rgba(255, 255, 255, 0.08);
-  --ink-fg: #f3f5f9;
-  --ink-fg-muted: #a3adbf;
+  /* The only layer separator. */
+  --border: #292d30;
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --ring: #3b9eff;
 
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-lg: 18px;
-  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.05), 0 1px 1px rgba(11, 18, 32, 0.03);
-  --shadow-md: 0 4px 14px -4px rgba(11, 18, 32, 0.12), 0 2px 6px -2px rgba(11, 18, 32, 0.06);
-  --shadow-lg: 0 24px 48px -16px rgba(11, 18, 32, 0.25);
-  --shadow-glow: 0 0 0 1px rgba(16, 185, 129, 0.25), 0 12px 40px -10px rgba(16, 185, 129, 0.45);
+  --signal: #3ad389;
+  --signal-strong: #3ad389;
+  --signal-soft: transparent;
+  --cyan: #70b8ff;
+  --amber: #ffca16;
+  --amber-soft: transparent;
+  --rose: #ff9592;
+  --rose-soft: transparent;
+  --violet: #9281f7;
+  --violet-soft: transparent;
+  --blue: #3b9eff;
+  --blue-soft: transparent;
+
+  /* Marketing surfaces share the same void; kept as aliases so components need no edits. */
+  --ink: #000000;
+  --ink-2: #000000;
+  --ink-3: #0b0e14;
+  --ink-border: #292d30;
+  --ink-fg: #f0f0f0;
+  --ink-fg-muted: #a1a4a5;
+
+  --radius: 6px;
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+
+  /* Elevation comes from hairlines, not shadows. The only ring in use is a faint light source. */
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-md: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 0 transparent;
+  --shadow-glow: rgba(176, 199, 217, 0.145) 0 0 0 1px;
 }
 
+/* The app is dark at every level; `.dark` exists only so legacy wrappers keep working. */
 .dark {
-  --bg: #0b0f19;
-  --bg-elevated: #111827;
-  --bg-subtle: #151c2c;
-  --bg-inset: #1a2233;
-  --fg: #eef1f6;
-  --fg-muted: #a6afc0;
-  --fg-subtle: #6f7a8f;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --signal-soft: rgba(16, 185, 129, 0.16);
-  --amber-soft: rgba(245, 158, 11, 0.16);
-  --rose-soft: rgba(244, 63, 94, 0.16);
-  --violet-soft: rgba(139, 92, 246, 0.16);
-  --blue-soft: rgba(59, 130, 246, 0.16);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -72,6 +76,7 @@
   --color-bg-subtle: var(--bg-subtle);
   --color-bg-inset: var(--bg-inset);
   --color-fg: var(--fg);
+  --color-fg-strong: var(--fg-strong);
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
   --color-border: var(--border);
@@ -95,11 +100,16 @@
   --color-ink-border: var(--ink-border);
   --color-ink-fg: var(--ink-fg);
   --color-ink-fg-muted: var(--ink-fg-muted);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --radius-md: var(--radius);
-  --radius-sm: var(--radius-sm);
-  --radius-lg: var(--radius-lg);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-editorial), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Two-value radius scale: controls 6px, cards 16px, full-width panels 24px. */
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
@@ -157,22 +167,36 @@
 }
 
 html {
-  color-scheme: light;
-  scroll-behavior: smooth;
-}
-html.dark {
   color-scheme: dark;
+  scroll-behavior: smooth;
+  background: var(--bg);
 }
 body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01", "tnum";
+  font-feature-settings: "ss01", "cv11", "tnum";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+/* Headings are the one place pure white is used; the compressed tracking is the signature.
+   Element selectors lose to utility classes, so inline tracking-* still wins where set. */
+h1,
+h2,
+h3,
+h4 {
+  color: var(--fg-strong);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+h1 {
+  letter-spacing: -0.04em;
+}
+
 ::selection {
-  background: rgba(16, 185, 129, 0.25);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
 /* Focus rings are visible for keyboard users only. */
@@ -195,22 +219,39 @@ body {
 
 /* Utilities that Tailwind does not ship. */
 @utility glass {
-  background: color-mix(in oklab, var(--bg-elevated) 72%, transparent);
-  backdrop-filter: saturate(160%) blur(14px);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
   border: 1px solid var(--border);
 }
 @utility glass-ink {
-  background: rgba(13, 18, 32, 0.55);
-  backdrop-filter: saturate(140%) blur(16px);
-  -webkit-backdrop-filter: saturate(140%) blur(16px);
-  border: 1px solid var(--ink-border);
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid var(--border);
 }
+/* The canvas is flat black: emphasis comes from weight and white, never from a gradient fill. */
 @utility text-gradient {
-  background: linear-gradient(92deg, #34d399 0%, #22d3ee 55%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg-strong);
+}
+/* Icon container — the one chromatic surface: a violet→magenta tile with a white glyph and a
+   faint light-source ring. Used for feature/step icons, never for buttons or cards. */
+@utility icon-tile {
+  background: linear-gradient(to right bottom in oklab, rgb(146, 129, 247) 0%, rgb(154, 84, 220) 100%);
+  color: #ffffff;
+  border-radius: 16px;
+  box-shadow: var(--shadow-glow);
+}
+/* Editorial display face — hero statements only. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+/* Monospaced identifiers: phone numbers, ids, keys. Paired with violet where it is a value. */
+@utility identifier {
+  font-family: var(--font-mono);
+  font-variant-ligatures: none;
 }
 @utility grid-fade {
   background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
@@ -218,10 +259,11 @@ body {
   mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 30%, transparent 75%);
 }
 @utility skeleton {
-  background: linear-gradient(90deg, var(--bg-inset) 0%, var(--bg-subtle) 50%, var(--bg-inset) 100%);
+  background: linear-gradient(90deg, #000000 0%, var(--bg-subtle) 50%, #000000 100%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 @utility tnum {
   font-variant-numeric: tabular-nums;

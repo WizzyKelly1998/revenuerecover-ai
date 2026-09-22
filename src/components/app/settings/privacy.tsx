@@ -84,7 +84,7 @@ export function PrivacySettings({ canManage, canDelete, canExport }: { canManage
           <p>• Customers who call or text you first are recorded with the consent source (inbound call / inbound text) and time.</p>
           <p>• STOP, UNSUBSCRIBE, CANCEL, END and QUIT immediately opt the number out; no automated or manual text can be sent to it afterwards. START or UNSTOP opts back in.</p>
           <p>• Leads you add by hand are marked <Badge tone="neutral">manual entry</Badge> — make sure you have consent before texting them.</p>
-          <p className="rounded-lg bg-amber-soft/50 p-3 text-fg"><ShieldAlert className="mr-1 inline h-4 w-4 text-amber" /> TCPA, A2P 10DLC registration and state privacy laws (such as CCPA/CPRA) require your own legal review. RevenueRecover AI provides the controls; it does not certify compliance.</p>
+          <p className="rounded-lg border border-amber/30 p-3 text-fg"><ShieldAlert className="mr-1 inline h-4 w-4 text-amber" /> TCPA, A2P 10DLC registration and state privacy laws (such as CCPA/CPRA) require your own legal review. RevenueRecover AI provides the controls; it does not certify compliance.</p>
         </CardBody>
       </Card>
 

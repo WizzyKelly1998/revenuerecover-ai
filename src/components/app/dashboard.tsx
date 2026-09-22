@@ -46,7 +46,7 @@ export function DashboardView({ firstName, isDemo, onboardingCompleted }: { firs
 
       {!onboardingCompleted && !isDemo ? (
         <Card className="mb-6 flex flex-col gap-3 border-signal/30 bg-gradient-to-r from-signal-soft/70 to-transparent p-5 sm:flex-row sm:items-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-signal text-white">
+          <div className="icon-tile flex h-10 w-10 items-center justify-center">
             <Sparkles className="h-5 w-5" />
           </div>
           <div className="flex-1">

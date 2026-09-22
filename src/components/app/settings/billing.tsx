@@ -83,8 +83,8 @@ export function BillingSettings({ canManage, isDemo }: { canManage: boolean; isD
             <p className="mt-1 text-sm text-fg-muted">
               {sub?.status === "TRIALING" && sub.trialEndsAt ? `Free trial ends ${formatDateTime(sub.trialEndsAt, { hour: undefined, minute: undefined })}. Pick a plan below to keep everything running.` : sub?.cancelAtPeriodEnd && sub.currentPeriodEnd ? `Cancels on ${formatDateTime(sub.currentPeriodEnd, { hour: undefined, minute: undefined })}.` : sub?.currentPeriodEnd ? `Renews ${formatDateTime(sub.currentPeriodEnd, { hour: undefined, minute: undefined })}.` : ""}
             </p>
-            {!data.configured && !isDemo ? <p className="mt-2 rounded-lg bg-amber-soft/60 px-3 py-2 text-[12.5px]">Stripe is not configured on this deployment yet, so checkout is disabled. See docs/STRIPE.md.</p> : null}
-            {isDemo ? <p className="mt-2 rounded-lg bg-violet-soft/60 px-3 py-2 text-[12.5px]">Billing is disabled in the demo workspace.</p> : null}
+            {!data.configured && !isDemo ? <p className="mt-2 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-[12.5px]">Stripe is not configured on this deployment yet, so checkout is disabled. See docs/STRIPE.md.</p> : null}
+            {isDemo ? <p className="mt-2 rounded-lg border border-violet/30 bg-violet-soft px-3 py-2 text-[12.5px]">Billing is disabled in the demo workspace.</p> : null}
           </div>
           {canManage && sub?.hasStripeSubscription ? (
             <div className="flex flex-wrap gap-2">

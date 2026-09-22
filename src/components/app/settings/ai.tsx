@@ -166,7 +166,7 @@ export function AiSandbox({ compact }: { compact?: boolean }) {
       <div className="flex-1 space-y-3 overflow-y-auto px-5 scrollbar-thin">
         {!messages.length ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-signal-soft text-signal-strong"><Bot className="h-6 w-6" /></span>
+            <span className="icon-tile flex h-12 w-12 items-center justify-center"><Bot className="h-6 w-6" /></span>
             <p className="text-sm text-fg-muted">Try one of these, or type anything a customer might text.</p>
             <div className="flex flex-wrap justify-center gap-1.5">{starters.map((s) => <button key={s} onClick={() => send(undefined, s)} className="rounded-full border border-border px-3 py-1 text-[12.5px] hover:border-border-strong hover:bg-bg-subtle">{s}</button>)}</div>
           </div>
@@ -182,7 +182,7 @@ export function AiSandbox({ compact }: { compact?: boolean }) {
         <div ref={bottom} />
       </div>
       <div className="border-t border-border p-3">
-        {state.handler === "HUMAN" ? <p className="mb-2 rounded-lg bg-amber-soft/60 px-3 py-1.5 text-[12.5px]"><Sparkles className="mr-1 inline h-3.5 w-3.5 text-amber" /> Handed to a person: {state.handoffReason}. In production your team would be notified now.</p> : null}
+        {state.handler === "HUMAN" ? <p className="mb-2 rounded-lg border border-amber/30 bg-amber-soft px-3 py-1.5 text-[12.5px]"><Sparkles className="mr-1 inline h-3.5 w-3.5 text-amber" /> Handed to a person: {state.handoffReason}. In production your team would be notified now.</p> : null}
         {state.lead ? <p className="mb-2 text-[12px] text-fg-subtle">Lead status: <span className="font-medium text-fg">{state.lead.status.toLowerCase().replace("_", " ")}</span>{Object.entries(state.lead.details).filter(([k]) => k !== "proposedSlots").map(([k, v]) => <span key={k}> · {k}: {v}</span>)}</p> : null}
         <form onSubmit={send} className="flex gap-2"><Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type as the customer…" aria-label="Customer message" disabled={busy} /><Button type="submit" loading={busy} disabled={!input.trim()} aria-label="Send"><Send className="h-4 w-4" /></Button></form>
       </div>

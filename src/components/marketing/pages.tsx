@@ -18,7 +18,7 @@ export function PageHero({ eyebrow, title, text, cta = true }: { eyebrow: string
         <Eyebrow>{eyebrow}</Eyebrow>
         <Heading size="xl">{title}</Heading>
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-ink-fg-muted">{text}</p>
-        {cta ? <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Button href="/signup" variant="ink" size="lg">Start Recovering Revenue <ArrowRight className="h-4 w-4" /></Button><Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-white/[0.04] text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button></div> : null}
+        {cta ? <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"><Button href="/signup" variant="ink" size="lg">Start Recovering Revenue <ArrowRight className="h-4 w-4" /></Button><Button href="/how-it-works#demo" size="lg" className="border border-ink-border bg-transparent text-ink-fg hover:bg-white/[0.08]">Watch Demo</Button></div> : null}
       </div>
     </div>
   );
@@ -37,14 +37,14 @@ export function IndustryBody({ c }: { c: IndustryContent }) {
             <Heading>The busiest hours are the ones you cannot answer.</Heading>
             <ul className="mt-6 space-y-3">{c.pains.map((p) => <li key={p} className="flex gap-3 text-[15px] text-ink-fg-muted"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />{p}</li>)}</ul>
           </div>
-          <div className="rounded-3xl border border-ink-border bg-white/[0.03] p-6">
+          <div className="rounded-2xl border border-ink-border bg-black p-6">
             <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-fg-muted">What a recovered call looks like</p>
             <div className="mt-4 space-y-2">{c.scenario.map((m, i) => <div key={i} className={m.from === "a" ? "flex justify-start" : "flex justify-end"}><div className={m.from === "a" ? "max-w-[85%] rounded-2xl bg-white/[0.08] px-3.5 py-2 text-[13.5px]" : "max-w-[85%] rounded-2xl bg-signal px-3.5 py-2 text-[13.5px] text-white"}>{m.text}</div></div>)}</div>
           </div>
         </div>
       </Section>
       <Section className="pt-0">
-        <div className="rounded-3xl border border-ink-border bg-white/[0.03] p-8">
+        <div className="rounded-2xl border border-ink-border bg-black p-8">
           <Heading className="text-2xl sm:text-3xl">Set up in ten minutes with {c.name.toLowerCase()}-ready defaults</Heading>
           <p className="mt-3 max-w-2xl text-[15px] text-ink-fg-muted">Pick {c.name} during setup and the assistant starts with the right vocabulary. Add your services and a couple of pricing ranges and it is ready to qualify callers.</p>
           <div className="mt-6 flex flex-wrap gap-2">{c.services.map((s) => <span key={s} className="rounded-full border border-ink-border px-3 py-1 text-[13px]"><Check className="mr-1 inline h-3.5 w-3.5 text-signal" />{s}</span>)}</div>
@@ -69,7 +69,7 @@ export function SecurityBody() {
       <Section>
         <div className="grid gap-8 lg:grid-cols-2">
           {groups.map((g) => (
-            <div key={g.title} className="rounded-3xl border border-ink-border bg-white/[0.03] p-6">
+            <div key={g.title} className="rounded-2xl border border-ink-border bg-black p-6">
               <h3 className="flex items-center gap-2 text-[17px] font-semibold"><ShieldCheck className="h-5 w-5 text-signal" /> {g.title}</h3>
               <ul className="mt-4 space-y-2.5">{g.items.map((i) => <li key={i} className="flex gap-2.5 text-[14px] text-ink-fg-muted"><Check className="mt-0.5 h-4 w-4 shrink-0 text-signal" />{i}</li>)}</ul>
             </div>
@@ -106,12 +106,12 @@ export function ContactForm() {
   }
   if (sent) return <div className="rounded-3xl border border-signal/40 bg-signal/10 p-8 text-center"><p className="text-lg font-semibold">Thanks — we got it.</p><p className="mt-1 text-[14.5px] text-ink-fg-muted">We reply to every message, usually within one business day.</p></div>;
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-3xl border border-ink-border bg-white/[0.03] p-6 sm:grid-cols-2">
+    <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-ink-border bg-black p-6 sm:grid-cols-2">
       <div className="hidden"><label>Website<input value={f.website} onChange={(e) => setF({ ...f, website: e.target.value })} tabIndex={-1} autoComplete="off" /></label></div>
-      <Field label="Name" htmlFor="c-name" className="[&_label]:text-ink-fg"><Input id="c-name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className="border-ink-border bg-white/[0.04] text-ink-fg" /></Field>
-      <Field label="Email" htmlFor="c-email" className="[&_label]:text-ink-fg"><Input id="c-email" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className="border-ink-border bg-white/[0.04] text-ink-fg" /></Field>
-      <Field label="Company" hint="optional" htmlFor="c-co" className="sm:col-span-2 [&_label]:text-ink-fg"><Input id="c-co" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} className="border-ink-border bg-white/[0.04] text-ink-fg" /></Field>
-      <Field label="Message" htmlFor="c-msg" className="sm:col-span-2 [&_label]:text-ink-fg"><Textarea id="c-msg" required minLength={10} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className="min-h-[120px] border-ink-border bg-white/[0.04] text-ink-fg" /></Field>
+      <Field label="Name" htmlFor="c-name" className="[&_label]:text-ink-fg"><Input id="c-name" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className="border-ink-border bg-transparent text-ink-fg" /></Field>
+      <Field label="Email" htmlFor="c-email" className="[&_label]:text-ink-fg"><Input id="c-email" type="email" required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className="border-ink-border bg-transparent text-ink-fg" /></Field>
+      <Field label="Company" hint="optional" htmlFor="c-co" className="sm:col-span-2 [&_label]:text-ink-fg"><Input id="c-co" value={f.company} onChange={(e) => setF({ ...f, company: e.target.value })} className="border-ink-border bg-transparent text-ink-fg" /></Field>
+      <Field label="Message" htmlFor="c-msg" className="sm:col-span-2 [&_label]:text-ink-fg"><Textarea id="c-msg" required minLength={10} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className="min-h-[120px] border-ink-border bg-transparent text-ink-fg" /></Field>
       <div className="sm:col-span-2"><Button type="submit" variant="ink" size="lg" loading={busy}>Send message</Button></div>
     </form>
   );

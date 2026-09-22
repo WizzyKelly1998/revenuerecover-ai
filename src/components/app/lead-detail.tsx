@@ -126,7 +126,7 @@ export function LeadDetailView({ id, canWrite, canDelete }: { id: string; canWri
                 {data.activities.map((a) => (
                   <li key={a.id} className="relative">
                     <span className="absolute -left-[27px] flex h-5 w-5 items-center justify-center rounded-full bg-bg-elevated text-[11px] ring-2 ring-border">{ACTIVITY_ICON[a.type] ?? "•"}</span>
-                    <p className={cn("text-[13.5px]", a.type === "NOTE" && "rounded-lg bg-amber-soft/50 px-2.5 py-1.5")}>{a.summary}</p>
+                    <p className={cn("text-[13.5px]", a.type === "NOTE" && "rounded-lg border border-amber/30 bg-amber-soft/50 px-2.5 py-1.5")}>{a.summary}</p>
                     <p className="mt-0.5 text-[11.5px] text-fg-subtle">{a.actorLabel ?? "System"} · {formatDateTime(a.createdAt)}</p>
                   </li>
                 ))}
